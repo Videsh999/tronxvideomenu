@@ -75,7 +75,7 @@ export default function DishMediaGallery({ media, title }: DishMediaGalleryProps
               <SmartImage src={item.url} alt={title} priority={index === 0} sizes="(max-width: 640px) 100vw, 512px" className="object-cover" />
             ) : (
               <>
-                {item.posterUrl ? <SmartImage src={item.posterUrl} alt="" priority={index === 0} sizes="(max-width: 640px) 100vw, 512px" className="object-cover opacity-60 blur-sm" /> : null}
+                {item.posterUrl ? <SmartImage src={item.posterUrl} alt="" priority={index === 0} sizes="(max-width: 640px) 100vw, 512px" className="object-cover" /> : null}
                 {index === active ? (
                   <VideoPlayer
                     key={`${item.id}-${active}`}
@@ -87,7 +87,7 @@ export default function DishMediaGallery({ media, title }: DishMediaGalleryProps
                     loop
                     controls
                     playbackPriority
-                    className="absolute inset-0 bg-neutral-900/70"
+                    className="absolute inset-0 [&_video]:object-cover"
                   />
                 ) : (
                   <span className="absolute inset-0 grid place-items-center">
