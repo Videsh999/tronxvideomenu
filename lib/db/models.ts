@@ -122,6 +122,7 @@ const restaurantSchema = new Schema<Restaurant>(
       upiId: { type: String, maxlength: 120 },
       upiPayeeName: { type: String, maxlength: 120 },
       upiStaticQrUrl: { type: String, maxlength: 2000 },
+      gstin: { type: String, maxlength: 15 },
     },
     organizationId: { type: String, index: true },
     inventorySettings: {
@@ -337,6 +338,7 @@ const orderItemSnapshotSchema = new Schema(
       type: String,
       enum: ["MAIN", "BAR", "BAKERY", "DESSERT", "OTHER"],
     },
+    isVeg: Boolean,
     preparationStatus: {
       type: String,
       enum: ["QUEUED", "PREPARING", "READY"],

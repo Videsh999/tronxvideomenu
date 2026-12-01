@@ -98,6 +98,10 @@ export const restaurantBillingSettingsSchema = z
     ).optional(),
     upiPayeeName: z.string().trim().max(120).optional(),
     upiStaticQrUrl: z.string().trim().url().max(2000).or(z.literal("")).optional(),
+    gstin: z.string().trim().toUpperCase().max(15).refine(
+      (value) => value === "" || /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(value),
+      "Enter a valid 15-character GSTIN",
+    ).optional(),
   })
   .strict();
 export type RestaurantBillingSettingsInput = z.infer<typeof restaurantBillingSettingsSchema>;

@@ -268,6 +268,7 @@ export class OrderService {
         unitPriceSnapshot,
         addons,
         kitchenStation: resolveStation(dish.kitchenStation, categoryStation.get(dish.categoryId)),
+        isVeg: dish.isVeg,
         preparationStatus: "QUEUED" as const,
         itemTotal,
       };
@@ -499,6 +500,7 @@ export class OrderService {
         itemDiscountAmount: requested.itemDiscountAmount,
         note: requested.note,
         kitchenStation: resolveStation(dish.kitchenStation, categoryStation.get(dish.categoryId)),
+        isVeg: dish.isVeg,
         preparationStatus: "QUEUED" as const,
         itemTotal,
       };
@@ -828,6 +830,7 @@ export class OrderService {
         itemDiscountAmount: requested.itemDiscountAmount,
         note: requested.note,
         kitchenStation: resolveStation(dish.kitchenStation, categoryStation.get(dish.categoryId)),
+        isVeg: dish.isVeg,
         preparationStatus: "QUEUED" as const,
         itemTotal,
       };

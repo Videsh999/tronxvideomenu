@@ -227,6 +227,8 @@ export type RestaurantBillingSettings = {
   upiId?: string;
   upiPayeeName?: string;
   upiStaticQrUrl?: string;
+  /** GSTIN printed on customer bills (15 chars). */
+  gstin?: string;
 };
 
 export type BillBreakdown = {
@@ -576,6 +578,8 @@ export type OrderItemSnapshot = {
   itemDiscountAmount?: number;
   note?: string;
   kitchenStation?: KitchenStation;
+  /** Veg / non-veg mark captured from the dish at order time (absent on legacy lines). */
+  isVeg?: boolean;
   preparationStatus?: "QUEUED" | "PREPARING" | "READY";
   /** Cumulative quantity cancelled on this line (partial cancel). */
   cancelledQuantity?: number;
@@ -851,6 +855,9 @@ export type OrderSummary = Pick<
   | "kotLineIds"
   | "subtotal"
   | "billDiscountAmount"
+  | "couponCodeSnapshot"
+  | "couponDiscountAmount"
+  | "loyaltyPointsRedeemed"
   | "taxRatePercent"
   | "taxAmount"
   | "packagingCharge"

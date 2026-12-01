@@ -329,6 +329,18 @@ export default function BillingSettingsForm({
               />
               Enable GST
             </label>
+            <label className="text-sm sm:col-span-2">
+              GSTIN (printed on customer bills)
+              <input
+                value={draft.gstin ?? ""}
+                onChange={(event) => patch("gstin", event.target.value.toUpperCase())}
+                placeholder="36ABCDE1234F1Z5"
+                maxLength={15}
+                autoCapitalize="characters"
+                spellCheck={false}
+                className="mt-1 min-h-11 w-full rounded-xl border border-neutral-200 px-3 font-mono"
+              />
+            </label>
             <label className="text-sm">
               GST rate (%)
               <input
