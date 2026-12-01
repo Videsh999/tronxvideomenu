@@ -7,6 +7,8 @@ import CaptainTableService from "@/components/captain/CaptainTableService";
 import RememberCaptainScreen from "@/components/captain/RememberCaptainScreen";
 import { locationName } from "@/lib/service-location";
 import { tableSessionService } from "@/lib/services/table-session.service";
+import { resolveCaptainPermissions } from "@/lib/captain-permissions";
+import { toReceiptRestaurant } from "@/lib/receipt/receipt-model";
 
 export const dynamic = "force-dynamic";
 
@@ -61,6 +63,9 @@ export default async function CaptainTableWorkspacePage({
       initialBill={overview.bill}
       openBillOnLoad={openBill}
       initialTipPercent={tipPercent}
+      receiptRestaurant={toReceiptRestaurant(restaurant)}
+      captainName={captain.name}
+      canViewBill={resolveCaptainPermissions(captain).viewBill}
     />
     </>
   );

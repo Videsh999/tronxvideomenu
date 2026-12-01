@@ -13,6 +13,9 @@ import { printQueuedKitchenOrderTicket, printSessionKitchenTicket } from "@/lib/
 import { isPendingCaptainApproval } from "@/lib/order-authorization";
 import { buildUpiPaymentUri, isValidUpiId } from "@/lib/upi-payment";
 import { serviceTaxAmount, type ServiceTaxMode } from "@/lib/billing/service-tax";
+import ReceiptButtons, { type BillRequestResult } from "@/components/receipt/ReceiptButtons";
+import ReceiptSheet from "@/components/receipt/ReceiptSheet";
+import { buildKotReceipt, type ReceiptModel, type ReceiptRestaurant } from "@/lib/receipt/receipt-model";
 
 const closedStatuses = new Set(["COMPLETED", "CANCELLED", "REJECTED", "REFUNDED"]);
 const money = (value: number, currency: string) => new Intl.NumberFormat("en-IN", { style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
@@ -90,6 +93,9 @@ export default function CaptainTableService({
   initialBill,
   openBillOnLoad = false,
   initialTipPercent,
+  receiptRestaurant,
+  captainName,
+  canViewBill = true,
 }: {
   slug: string;
   restaurantName: string;
@@ -101,6 +107,9 @@ export default function CaptainTableService({
   initialBill: MasterBill | null;
   openBillOnLoad?: boolean;
   initialTipPercent?: number;
+  receiptRestaurant: ReceiptRestaurant;
+  captainName?: string;
+  canViewBill?: boolean;
 }) {
   const router = useRouter();
   const saveLock = useRef(false);
@@ -118,6 +127,7 @@ export default function CaptainTableService({
   const [method, setMethod] = useState<"CASH" | "CARD">("CASH");
   const [upi, setUpi] = useState<DynamicPaymentRequest | null>(null);
   const [busy, setBusy] = useState(false);
+  const [kotSheet, setKotSheet] = useState<ReceiptModel | null>(null);
   const [message, setMessage] = useState("");
   const url = `/api/captain/tables/${encodeURIComponent(table.id)}`;
   // An open visit remains billable even if a kitchen workflow marked an individual
@@ -233,13 +243,55 @@ export default function CaptainTableService({
     setMessage("Sent to the kitchen.");
     void dispatchUnsentOrders()
       .then((batch) => {
-        if (batch.length === 1) printQueuedKitchenOrderTicket(batch[0], restaurantName, []);
-        else if (batch.length > 1) printSessionKitchenTicket(batch, restaurantName, locationName(table));
+        // Auto-generate the digital KOT for exactly the items just sent (Print is one tap inside).
+        if (batch.length) setKotSheet(buildKotReceipt({ orders: batch, restaurant: receiptRestaurant, captainName, newLineIds: "ALL" }));
       })
       .catch((error) => {
         setOrders(previous);
         setMessage(error instanceof Error ? error.message : "Could not send the KOT.");
       });
+  }
+
+  /** Sends waiting KOT lines, then issues (or revises) the master bill for this visit. */
+  async function issueBillNow(previous: MasterBill | null) {
+    if (unsentOrders.length) {
+      await dispatchUnsentOrders();
+      await refresh();
+    }
+    let sessionId = session?.id;
+    if (!sessionId) {
+      const overview = await refresh();
+      sessionId = overview.session?.id;
+    }
+    if (!sessionId) throw new Error("No active table visit. Refresh and try again.");
+    const updated = await postSession({
+      action: "GENERATE_BILL",
+      sessionId,
+      tipAmount: serviceTaxRupees,
+      revise: Boolean(previous && previous.id !== "local-bill"),
+    });
+    setBill(updated);
+    return updated as MasterBill;
+  }
+
+  /** BILL button: makes sure the bill is current (no manual "Show bill" step), then hands it to the slip. */
+  async function requestBillForSheet(): Promise<BillRequestResult> {
+    if (activeOrders.some((order) => isPendingCaptainApproval(order))) throw new Error("Approve the guest’s phone order first.");
+    if (saveLock.current) throw new Error("Please wait a moment…");
+    if (bill && bill.id !== "local-bill" && !billNeedsUpdate && unsentOrders.length === 0) {
+      const current = orders.filter((order) => bill.orderIds.includes(order.id));
+      return { bill, orders: current.length ? current : activeOrders };
+    }
+    saveLock.current = true;
+    setMessage("Preparing bill…");
+    try {
+      const updated = await issueBillNow(bill && bill.id !== "local-bill" ? bill : null);
+      const fresh = await refresh();
+      setMessage("Bill ready.");
+      return { bill: updated, orders: fresh.orders.filter((order) => updated.orderIds.includes(order.id)) };
+    } finally {
+      saveLock.current = false;
+    }
   }
 
   function showBill() {
@@ -259,24 +311,7 @@ export default function CaptainTableService({
     saveLock.current = true;
     void (async () => {
       try {
-        // Send any waiting KOT lines first so the bill matches the kitchen ticket.
-        if (unsentOrders.length) {
-          await dispatchUnsentOrders();
-          await refresh();
-        }
-        let sessionId = session?.id;
-        if (!sessionId) {
-          const overview = await refresh();
-          sessionId = overview.session?.id;
-        }
-        if (!sessionId) throw new Error("No active table visit. Refresh and try again.");
-        const updated = await postSession({
-          action: "GENERATE_BILL",
-          sessionId,
-          tipAmount: serviceTaxRupees,
-          revise: Boolean(previous && previous.id !== "local-bill"),
-        });
-        setBill(updated);
+        await issueBillNow(previous);
         setMessage("Bill ready — record payment below.");
         window.requestAnimationFrame(() => {
           document.getElementById("customer-bill")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -410,6 +445,21 @@ export default function CaptainTableService({
           {activeOrders.length ? money(orderTotal, currency) : "Empty — add food"}
         </p>
       </header>
+
+      {activeOrders.length > 0 ? (
+        <ReceiptButtons
+          size="large"
+          restaurant={receiptRestaurant}
+          orders={activeOrders}
+          bill={bill && bill.id !== "local-bill" ? bill : null}
+          currency={currency}
+          captainName={captainName}
+          linkEndpoint="/api/captain/receipts/link"
+          showBill={canViewBill}
+          billDisabled={awaitingQr || busy}
+          onRequestBill={requestBillForSheet}
+        />
+      ) : null}
 
       {message ? (
         <p role="status" className="rounded-2xl border border-neutral-200 bg-white px-4 py-3 text-base font-bold">
@@ -643,6 +693,7 @@ export default function CaptainTableService({
           </button>
         </div>
       </div>
+      {kotSheet ? <ReceiptSheet model={kotSheet} onClose={() => setKotSheet(null)} /> : null}
     </div>
   );
 }

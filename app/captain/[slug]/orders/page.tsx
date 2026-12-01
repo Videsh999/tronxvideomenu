@@ -4,6 +4,8 @@ import { orderService } from "@/lib/services/order.service";
 import CaptainOrders from "@/components/captain/CaptainOrders";
 import RememberCaptainScreen from "@/components/captain/RememberCaptainScreen";
 import { resolveStaticMerchantQrUrl } from "@/lib/upi-payment";
+import { resolveCaptainPermissions } from "@/lib/captain-permissions";
+import { toReceiptRestaurant } from "@/lib/receipt/receipt-model";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +37,9 @@ export default async function CaptainOrdersPage({ params }: { params: Promise<{ 
       <RememberCaptainScreen path={`/captain/${slug}/orders`} snap={{ kind: "list", title: "Orders", rows: scoped.slice(0, 20).map((order) => ({ title: `Order #${order.orderNumber}`, detail: `${order.status} · ₹${order.total}` })) }} />
       <CaptainOrders
         restaurantName={restaurant.name}
+        receiptRestaurant={toReceiptRestaurant(restaurant)}
+        captainName={captain.name}
+        canViewBill={resolveCaptainPermissions(captain).viewBill}
         initialOrders={scoped}
         upiSettings={{
           enabled: restaurant.billing?.upiEnabled === true || restaurant.name.toLowerCase().includes("triparna"),

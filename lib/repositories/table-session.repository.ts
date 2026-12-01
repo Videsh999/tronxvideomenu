@@ -65,6 +65,12 @@ export class TableSessionRepository {
     return rows.map((row) => toDomain<RestaurantOrder>(row));
   }
 
+  async findBillById(restaurantId: string, billId: string) {
+    await connectToDatabase();
+    const row = await MasterBillModel.findOne({ restaurantId, id: billId }).lean();
+    return row ? toDomain<MasterBill>(row) : null;
+  }
+
   async latestBill(restaurantId: string, tableSessionId: string) {
     await connectToDatabase();
     const row = await MasterBillModel.findOne({ restaurantId, tableSessionId }).sort({ version: -1 }).lean();

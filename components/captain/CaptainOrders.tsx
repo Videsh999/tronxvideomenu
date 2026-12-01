@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { DynamicPaymentRequest, OrderSummary, PaymentMethod } from "@/types";
-import { ChevronDown, ChevronUp, Download, Printer, RefreshCw } from "lucide-react";
+import { ChevronDown, ChevronUp, RefreshCw } from "lucide-react";
 import {
   ORDER_BOARD_STAGES,
   canCancelOrder,
@@ -14,8 +14,11 @@ import {
   statusLabel,
   type OrderBoardStage,
 } from "@/lib/order-board";
-import { downloadKitchenOrderTicketPdf, printKitchenOrderTicket } from "@/lib/kot-print";
+import { printKitchenOrderTicket } from "@/lib/kot-print";
+import ReceiptButtons from "@/components/receipt/ReceiptButtons";
+import type { ReceiptRestaurant } from "@/lib/receipt/receipt-model";
 import UpiPaymentQr from "@/components/shared/UpiPaymentQr";
+import { isPendingCaptainApproval } from "@/lib/order-authorization";
 
 async function captainRequest<T>(url: string, init?: RequestInit) {
   const response = await fetch(url, {
@@ -37,10 +40,16 @@ function pickBusyStage(orders: OrderSummary[]): OrderBoardStage {
 export default function CaptainOrders({
   initialOrders,
   restaurantName,
+  receiptRestaurant,
+  captainName,
+  canViewBill = true,
   upiSettings,
 }: {
   initialOrders: OrderSummary[];
   restaurantName?: string;
+  receiptRestaurant?: ReceiptRestaurant;
+  captainName?: string;
+  canViewBill?: boolean;
   upiSettings?: { enabled: boolean; upiId: string; payeeName: string; staticQrUrl?: string };
 }) {
   const [orders, setOrders] = useState(initialOrders);
@@ -335,23 +344,16 @@ export default function CaptainOrders({
                   ) : null}
 
                   <div className="mt-3 flex flex-wrap gap-2 border-t border-neutral-100 pt-3">
-                    {canReprintKot(order.status) ? (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => printKitchenOrderTicket(order, restaurantName)}
-                          className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-neutral-300 px-3 text-xs font-semibold text-neutral-700"
-                        >
-                          <Printer className="h-3.5 w-3.5" /> Print KOT
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => downloadKitchenOrderTicketPdf(order, restaurantName)}
-                          className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-neutral-300 px-3 text-xs font-semibold text-neutral-700"
-                        >
-                          <Download className="h-3.5 w-3.5" /> Save PDF
-                        </button>
-                      </>
+                    {receiptRestaurant ? (
+                      <ReceiptButtons
+                        restaurant={receiptRestaurant}
+                        orders={[order]}
+                        captainName={captainName}
+                        linkEndpoint="/api/captain/receipts/link"
+                        kotDisabled={!canReprintKot(order.status)}
+                        showBill={canViewBill}
+                        billDisabled={isPendingCaptainApproval(order) || order.status === "REJECTED"}
+                      />
                     ) : null}
                     {order.status !== "CANCELLED" && !isPaid ? (
                       <button

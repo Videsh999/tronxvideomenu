@@ -18,6 +18,8 @@ import {
 import { downloadKitchenOrderTicketPdf, printKitchenOrderTicket } from "@/lib/kot-print";
 import { orderLocationName } from "@/lib/service-location";
 import UpiPaymentQr from "@/components/shared/UpiPaymentQr";
+import ReceiptButtons from "@/components/receipt/ReceiptButtons";
+import type { ReceiptRestaurant } from "@/lib/receipt/receipt-model";
 
 function playNotificationChime() {
   try {
@@ -53,10 +55,12 @@ function playNotificationChime() {
 export default function OrdersManager({
   initialOrders,
   restaurantName,
+  receiptRestaurant,
   upiSettings,
 }: {
   initialOrders: OrderSummary[];
   restaurantName?: string;
+  receiptRestaurant?: ReceiptRestaurant;
   upiSettings?: { enabled: boolean; upiId: string; payeeName: string; staticQrUrl?: string };
 }) {
   const [orders, setOrders] = useState(initialOrders);
@@ -379,6 +383,15 @@ export default function OrdersManager({
                   </ul>
 
                   <div className="mt-3 flex flex-wrap gap-2 border-t border-neutral-100 pt-3">
+                    {receiptRestaurant ? (
+                      <ReceiptButtons
+                        restaurant={receiptRestaurant}
+                        orders={[order]}
+                        linkEndpoint="/api/admin/receipts/link"
+                        kotDisabled={!canReprintKot(order.status)}
+                        billDisabled={order.status === "REJECTED"}
+                      />
+                    ) : null}
                     {canReprintKot(order.status) ? (
                       <>
                         <button
