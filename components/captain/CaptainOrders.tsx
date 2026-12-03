@@ -353,6 +353,7 @@ export default function CaptainOrders({
                         kotDisabled={!canReprintKot(order.status)}
                         showBill={canViewBill}
                         billDisabled={isPendingCaptainApproval(order) || order.status === "REJECTED"}
+                        upiSettings={upiSettings}
                       />
                     ) : null}
                     {order.status !== "CANCELLED" && !isPaid ? (
@@ -431,16 +432,23 @@ export default function CaptainOrders({
                 {upiRequest.status === "PAID" ? <p className="mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-800">Payment verified and recorded.</p> : <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">Waiting for verified provider confirmation. Do not record from the Captain screen.</p>}
                 <div className="mt-3 flex justify-center gap-2"><button type="button" onClick={() => void refreshUpiRequest()} className="rounded-xl border border-neutral-300 px-3 py-2 text-xs font-semibold">Refresh status</button><button type="button" onClick={() => void captainRequest(`/api/captain/orders/${paymentModalOrder.id}/upi/cancel`, { method: "POST", body: "{}" }).then(() => setUpiRequest((current) => current ? { ...current, status: "CANCELLED" } : current))} className="rounded-xl border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700">Cancel request</button></div>
               </section>
-            ) : selectedMethod === "UPI" && upiSettings?.enabled && upiSettings.staticQrUrl ? (
+            ) : selectedMethod === "UPI" && upiSettings?.enabled ? (
               <>
-                <UpiPaymentQr upiId={upiSettings.upiId} payeeName={upiSettings.payeeName} staticQrUrl={upiSettings.staticQrUrl} amount={paymentModalOrder.total} orderNumber={paymentModalOrder.orderNumber} compact />
+                <UpiPaymentQr
+                  upiId={upiSettings.upiId}
+                  payeeName={upiSettings.payeeName}
+                  staticQrUrl={upiSettings.staticQrUrl}
+                  amount={paymentModalOrder.total}
+                  orderNumber={paymentModalOrder.orderNumber}
+                  emptyMessage="Set UPI ID in settings so captains can show a payment QR."
+                />
                 <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
                   <input type="checkbox" checked={upiVerified} onChange={(event) => setUpiVerified(event.target.checked)} className="mt-0.5 h-4 w-4 accent-neutral-900" />
                   <span><strong>I verified this payment</strong><br />Check the merchant UPI app/bank account and confirm the exact ₹{paymentModalOrder.total.toFixed(2)} received before recording.</span>
                 </label>
               </>
             ) : selectedMethod === "UPI" ? (
-              <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">UPI QR is not configured for this restaurant.</p>
+              <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm font-bold text-amber-900">UPI QR is turned off. Ask the owner to enable UPI in settings.</p>
             ) : null}
             <div className="flex justify-end gap-2 pt-2">
               <button

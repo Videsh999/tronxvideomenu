@@ -24,6 +24,10 @@ export default function CaptainNavigation({
   ] as const;
 
   const isActive = (href: string) => pathname.startsWith(href);
+  // Table workspace + order pad own a sticky action bar. Hide the floor nav on those
+  // screens so Print / KOT / Bill / cart controls are not buried under Tables|Order.
+  const hideMobileFloorNav =
+    pathname.includes("/take-order") || /\/tables\/[^/]+$/.test(pathname);
 
   const logout = async () => {
     await fetch("/api/captain/logout", { method: "POST" });
@@ -88,31 +92,33 @@ export default function CaptainNavigation({
         </button>
       </header>
 
-      <nav
-        aria-label="Captain navigation"
-        className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white px-3 pt-2 lg:hidden"
-      >
-        <ul className="mx-auto grid max-w-md grid-cols-2 gap-2 pb-2">
-          {links.map((link) => {
-            const active = isActive(link.href);
-            const Icon = link.icon;
-            return (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  prefetch
-                  className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl text-base font-black ${
-                    active ? "bg-neutral-900 text-white" : "bg-neutral-50 text-neutral-700"
-                  }`}
-                >
-                  <Icon className="h-7 w-7" />
-                  {link.label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+      {hideMobileFloorNav ? null : (
+        <nav
+          aria-label="Captain navigation"
+          className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white px-3 pt-2 lg:hidden"
+        >
+          <ul className="mx-auto grid max-w-md grid-cols-2 gap-2 pb-2">
+            {links.map((link) => {
+              const active = isActive(link.href);
+              const Icon = link.icon;
+              return (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    prefetch
+                    className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl text-base font-black ${
+                      active ? "bg-neutral-900 text-white" : "bg-neutral-50 text-neutral-700"
+                    }`}
+                  >
+                    <Icon className="h-7 w-7" />
+                    {link.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      )}
     </>
   );
 }

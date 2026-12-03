@@ -312,9 +312,10 @@ export default function CaptainTableService({
     void (async () => {
       try {
         await issueBillNow(previous);
-        setMessage("Bill ready — record payment below.");
+        setMessage("Bill ready — scan UPI or record payment below.");
         window.requestAnimationFrame(() => {
-          document.getElementById("customer-bill")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          const target = document.getElementById("customer-pay-qr") ?? document.getElementById("customer-bill");
+          target?.scrollIntoView({ behavior: "smooth", block: "center" });
         });
       } catch (error) {
         setBill(previous);
@@ -430,7 +431,7 @@ export default function CaptainTableService({
   const paidFull = billReady && bill!.outstandingAmount <= 0.009;
 
   return (
-    <div className="mx-auto max-w-lg space-y-4 pb-44">
+    <div className="mx-auto max-w-lg space-y-4 pb-[calc(12rem+env(safe-area-inset-bottom))] lg:pb-10">
       <Link
         href={`/captain/${slug}/tables`}
         className="inline-flex min-h-11 items-center gap-2 text-base font-bold text-neutral-600"
@@ -458,6 +459,7 @@ export default function CaptainTableService({
           showBill={canViewBill}
           billDisabled={awaitingQr || busy}
           onRequestBill={requestBillForSheet}
+          upiSettings={upiSettings}
         />
       ) : null}
 
@@ -525,19 +527,21 @@ export default function CaptainTableService({
             <p className={`text-lg font-bold ${paidFull ? "text-emerald-700" : "text-amber-700"}`}>
               {paidFull ? "Paid ✓" : `Still due ${money(bill!.outstandingAmount, currency)}`}
             </p>
-            {bill!.outstandingAmount > 0 &&
-            upiSettings.enabled &&
-            (isValidUpiId(upiSettings.upiId) || upiSettings.staticQrUrl) ? (
-              <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-3">
+            {bill!.outstandingAmount > 0 && upiSettings.enabled ? (
+              <div id="customer-pay-qr" className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-2 sm:p-3">
                 <UpiPaymentQr
                   upiId={upiSettings.upiId}
                   payeeName={upiSettings.payeeName}
                   staticQrUrl={upiSettings.staticQrUrl}
                   amount={bill!.outstandingAmount}
                   orderNumber={bill!.billNumber}
-                  compact
+                  emptyMessage="Set UPI ID in settings so captains can show a payment QR."
                 />
               </div>
+            ) : bill!.outstandingAmount > 0 && !upiSettings.enabled ? (
+              <p className="rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm font-bold text-neutral-600">
+                UPI payment QR is turned off for this restaurant.
+              </p>
             ) : null}
             {billNeedsUpdate ? (
               <p className="rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-900">
@@ -639,44 +643,44 @@ export default function CaptainTableService({
         </details>
       </section>
 
-      {/* One clear action stack — always visible */}
-      <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-white/98 p-3 backdrop-blur lg:static lg:rounded-3xl lg:border lg:p-4">
-        <div className="mx-auto grid max-w-lg gap-2">
+      {/* One clear action stack — always visible above the fold on phones */}
+      <div className="safe-bottom fixed inset-x-0 bottom-0 z-50 border-t border-neutral-200 bg-white/98 p-3 backdrop-blur lg:static lg:z-auto lg:rounded-3xl lg:border lg:p-4">
+        <div className="mx-auto grid max-w-lg grid-cols-2 gap-2">
           <Link
             href={`/captain/${slug}/take-order?table=${encodeURIComponent(table.id)}`}
-            className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-blue-700 text-lg font-black text-white"
+            className="col-span-2 flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-blue-700 text-lg font-black text-white touch-manipulation"
           >
-            <Plus className="h-6 w-6" /> 1. Add food
+            <Plus className="h-6 w-6" /> Add food
           </Link>
           {unsentOrders.length > 0 ? (
             <button
               type="button"
               disabled={busy}
               onClick={sendKot}
-              className="min-h-14 rounded-2xl bg-amber-500 text-lg font-black text-neutral-950 disabled:opacity-50"
+              className="min-h-14 rounded-2xl bg-amber-500 text-lg font-black text-neutral-950 disabled:opacity-50 touch-manipulation"
             >
-              2. Send kitchen ({unsentOrders.length})
+              Send kitchen ({unsentOrders.length})
             </button>
-          ) : activeOrders.length > 0 ? (
-            <p className="rounded-2xl bg-emerald-50 px-3 py-2 text-center text-sm font-bold text-emerald-800">
-              Kitchen has the order ✓
+          ) : (
+            <p className="flex min-h-14 items-center justify-center rounded-2xl bg-emerald-50 px-3 text-center text-sm font-bold text-emerald-800">
+              {activeOrders.length > 0 ? "Kitchen ✓" : "No items"}
             </p>
-          ) : null}
+          )}
           <button
             type="button"
             disabled={busy || !activeOrders.length || awaitingQr}
             onClick={showBill}
-            className="min-h-14 rounded-2xl bg-blue-600 text-lg font-black text-white disabled:opacity-40"
+            className="min-h-14 rounded-2xl bg-blue-600 text-lg font-black text-white disabled:opacity-40 touch-manipulation"
           >
-            {billReady ? "3. Update bill" : "3. Show bill"}
+            {billReady ? "Update bill" : "Show bill"}
           </button>
           <button
             type="button"
             disabled={busy || !paidFull}
             onClick={endTableVisit}
-            className="min-h-14 rounded-2xl bg-neutral-900 text-lg font-black text-white disabled:opacity-35"
+            className="col-span-2 min-h-14 rounded-2xl bg-neutral-900 text-lg font-black text-white disabled:opacity-35 touch-manipulation"
           >
-            {busy ? "Please wait…" : paidFull ? "4. Free table" : "4. Free table (pay first)"}
+            {busy ? "Please wait…" : paidFull ? "Free table" : "Free table (pay first)"}
           </button>
           <button
             type="button"
@@ -687,7 +691,7 @@ export default function CaptainTableService({
                 setMessage(error instanceof Error ? error.message : "Could not refresh."),
               );
             }}
-            className="inline-flex min-h-11 items-center justify-center gap-2 text-sm font-semibold text-neutral-500"
+            className="col-span-2 inline-flex min-h-11 items-center justify-center gap-2 text-sm font-semibold text-neutral-500"
           >
             <RefreshCw className="h-4 w-4" /> Refresh
           </button>

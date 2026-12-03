@@ -555,7 +555,7 @@ export default function CaptainOrderPad({
             </div>
           </header>
 
-          <div className="grid grid-cols-3 gap-2 p-3 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 p-3 sm:grid-cols-3 lg:grid-cols-4">
             {availableDishes.map((dish) => {
               const inCart = session.cart.find(
                 (line) =>
@@ -568,8 +568,11 @@ export default function CaptainOrderPad({
               const img = dishImage(dish);
               const price = (dish.variants?.[0]?.price ?? dish.price) as number;
               return (
-                <div key={dish.id} className="overflow-hidden rounded-2xl bg-white shadow-sm">
-                  <div className="relative aspect-square bg-neutral-100">
+                <div
+                  key={dish.id}
+                  className="flex min-w-0 flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-neutral-200/80"
+                >
+                  <div className="relative aspect-[4/3] shrink-0 bg-neutral-100">
                     {img ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={img} alt="" className="h-full w-full object-cover" />
@@ -578,42 +581,48 @@ export default function CaptainOrderPad({
                         <UtensilsCrossed className="h-8 w-8" />
                       </div>
                     )}
-                    <span className="absolute right-1.5 top-1.5 rounded-md bg-black/55 px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                      {money(price, currency)}
-                    </span>
-                    {qty > 0 ? (
-                      <div className="absolute bottom-1.5 right-1.5 flex items-center gap-1 rounded-lg bg-blue-600 px-1 py-0.5 text-white shadow">
-                        <button
-                          type="button"
-                          aria-label={`Decrease ${dish.name}`}
-                          className="grid h-7 w-7 place-items-center"
-                          onClick={() => inCart && setLineQty(inCart.key, qty - 1)}
-                        >
-                          <Minus className="h-3.5 w-3.5" />
-                        </button>
-                        <span className="min-w-4 text-center text-xs font-bold">{qty}</span>
-                        <button
-                          type="button"
-                          aria-label={`Increase ${dish.name}`}
-                          className="grid h-7 w-7 place-items-center"
-                          onClick={() => beginCustomize(dish)}
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        aria-label={`Add ${dish.name}`}
-                        onClick={() => beginCustomize(dish)}
-                        className="absolute bottom-1.5 right-1.5 grid h-8 w-8 place-items-center rounded-lg text-white shadow"
-                        style={{ backgroundColor: ACCENT }}
-                      >
-                        <Plus className="h-4 w-4" />
-                      </button>
-                    )}
                   </div>
-                  <p className="line-clamp-2 px-2 py-2 text-xs font-semibold leading-snug">{dish.name}</p>
+                  <div className="flex min-h-[5.5rem] flex-1 flex-col gap-2 p-2.5">
+                    <p className="line-clamp-2 min-h-[2.5rem] text-sm font-bold leading-snug text-neutral-900">
+                      {dish.name}
+                    </p>
+                    <div className="mt-auto flex items-center justify-between gap-2">
+                      <span className="truncate text-sm font-black tabular-nums text-neutral-800">
+                        {money(price, currency)}
+                      </span>
+                      {qty > 0 ? (
+                        <div className="flex shrink-0 items-center gap-1 rounded-xl bg-blue-600 px-1 py-0.5 text-white shadow">
+                          <button
+                            type="button"
+                            aria-label={`Decrease ${dish.name}`}
+                            className="grid h-10 w-10 place-items-center touch-manipulation"
+                            onClick={() => inCart && setLineQty(inCart.key, qty - 1)}
+                          >
+                            <Minus className="h-4 w-4" />
+                          </button>
+                          <span className="min-w-5 text-center text-sm font-bold">{qty}</span>
+                          <button
+                            type="button"
+                            aria-label={`Increase ${dish.name}`}
+                            className="grid h-10 w-10 place-items-center touch-manipulation"
+                            onClick={() => beginCustomize(dish)}
+                          >
+                            <Plus className="h-4 w-4" />
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          aria-label={`Add ${dish.name}`}
+                          onClick={() => beginCustomize(dish)}
+                          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white shadow touch-manipulation"
+                          style={{ backgroundColor: ACCENT }}
+                        >
+                          <Plus className="h-5 w-5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
               );
             })}
@@ -622,17 +631,18 @@ export default function CaptainOrderPad({
             ) : null}
           </div>
 
-          <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 space-y-2 border-t border-neutral-200 bg-white/95 p-3 backdrop-blur">
+          <div className="safe-bottom fixed inset-x-0 bottom-0 z-50 space-y-2 border-t border-neutral-200 bg-white/98 p-3 backdrop-blur">
             {cartItemCount > 0 ? (
               <button
                 type="button"
                 onClick={() => setScreen("cart")}
-                className="flex min-h-12 w-full items-center justify-between rounded-2xl border border-neutral-200 bg-white px-4 text-sm font-semibold shadow-sm"
+                className="flex min-h-14 w-full items-center justify-between rounded-2xl border border-neutral-200 bg-white px-4 text-base font-bold shadow-sm touch-manipulation"
               >
                 <span className="inline-flex items-center gap-2">
-                  <ShoppingBag className="h-4 w-4 text-blue-700" />
-                  View Cart | {cartItemCount} Items | {money(totals.total, currency)}
+                  <ShoppingBag className="h-5 w-5 text-blue-700" />
+                  Cart · {cartItemCount} · {money(totals.total, currency)}
                 </span>
+                <span className="text-sm font-black text-blue-700">Open</span>
               </button>
             ) : null}
             <div className="grid grid-cols-2 gap-2">
@@ -640,15 +650,15 @@ export default function CaptainOrderPad({
                 type="button"
                 disabled={submitting || cartItemCount === 0}
                 onClick={() => void submitOrder("kot")}
-                className="min-h-12 rounded-2xl border border-neutral-300 bg-white text-sm font-bold disabled:opacity-40"
+                className="min-h-14 rounded-2xl border border-neutral-300 bg-white text-base font-black disabled:opacity-40 touch-manipulation"
               >
-                {submitting ? "Please wait…" : "KOT & Hold"}
+                {submitting ? "Please wait…" : "KOT"}
               </button>
               <button
                 type="button"
                 disabled={submitting || cartItemCount === 0}
                 onClick={() => void submitOrder("bill")}
-                className="min-h-12 rounded-2xl text-base font-bold text-white disabled:opacity-40"
+                className="min-h-14 rounded-2xl text-base font-black text-white disabled:opacity-40 touch-manipulation"
                 style={{ backgroundColor: ACCENT }}
               >
                 {submitting ? "Please wait…" : "KOT & Bill"}
@@ -657,12 +667,12 @@ export default function CaptainOrderPad({
           </div>
         </div>
       ) : (
-        <div className="flex min-h-[100dvh] flex-col pb-28">
+        <div className="flex min-h-[100dvh] flex-col pb-36">
           <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-neutral-200 bg-white px-3 py-3">
             <button
               type="button"
               onClick={() => setScreen("menu")}
-              className="grid h-10 w-10 place-items-center rounded-full"
+              className="grid h-11 w-11 place-items-center rounded-full"
               aria-label="Back to menu"
             >
               <ArrowLeft className="h-5 w-5" />
@@ -671,13 +681,13 @@ export default function CaptainOrderPad({
           </header>
 
           <div className="space-y-3 p-3">
-            <section className="scrollbar-none flex gap-3 overflow-x-auto pb-1">
+            <section className="space-y-2">
               {session.cart.map((line) => (
                 <article
                   key={line.key}
-                  className="w-40 shrink-0 overflow-hidden rounded-2xl border border-neutral-200 bg-white"
+                  className="flex items-stretch gap-3 overflow-hidden rounded-2xl border border-neutral-200 bg-white p-2"
                 >
-                  <div className="relative aspect-[4/3] bg-neutral-100">
+                  <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-neutral-100">
                     {line.image ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={line.image} alt="" className="h-full w-full object-cover" />
@@ -686,39 +696,45 @@ export default function CaptainOrderPad({
                         <UtensilsCrossed className="h-6 w-6" />
                       </div>
                     )}
-                    <button
-                      type="button"
-                      aria-label={`Remove ${line.name}`}
-                      onClick={() =>
-                        patchSession({ cart: session.cart.filter((entry) => entry.key !== line.key) })
-                      }
-                      className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-black/50 text-white"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
                   </div>
-                  <div className="space-y-2 p-2">
-                    <p className="line-clamp-2 text-xs font-semibold leading-snug">
-                      {line.name}
-                      {line.variantName ? `(${line.variantName})` : ""}
-                    </p>
-                    <p className="text-xs font-bold text-neutral-700">{money(line.unitPrice, currency)}</p>
-                    <div className="inline-flex items-center rounded-lg bg-blue-600 text-white">
+                  <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 py-0.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="line-clamp-2 text-sm font-bold leading-snug">
+                        {line.name}
+                        {line.variantName ? ` (${line.variantName})` : ""}
+                      </p>
                       <button
                         type="button"
-                        className="grid h-8 w-8 place-items-center"
-                        onClick={() => setLineQty(line.key, line.quantity - 1)}
+                        aria-label={`Remove ${line.name}`}
+                        onClick={() =>
+                          patchSession({ cart: session.cart.filter((entry) => entry.key !== line.key) })
+                        }
+                        className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-rose-600 touch-manipulation"
                       >
-                        <Minus className="h-3.5 w-3.5" />
+                        <Trash2 className="h-4 w-4" />
                       </button>
-                      <span className="min-w-5 text-center text-xs font-bold">{line.quantity}</span>
-                      <button
-                        type="button"
-                        className="grid h-8 w-8 place-items-center"
-                        onClick={() => setLineQty(line.key, Math.min(99, line.quantity + 1))}
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                      </button>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-black tabular-nums text-neutral-800">
+                        {money(line.unitPrice * line.quantity, currency)}
+                      </p>
+                      <div className="inline-flex items-center rounded-xl bg-blue-600 text-white">
+                        <button
+                          type="button"
+                          className="grid h-10 w-10 place-items-center touch-manipulation"
+                          onClick={() => setLineQty(line.key, line.quantity - 1)}
+                        >
+                          <Minus className="h-4 w-4" />
+                        </button>
+                        <span className="min-w-6 text-center text-sm font-bold">{line.quantity}</span>
+                        <button
+                          type="button"
+                          className="grid h-10 w-10 place-items-center touch-manipulation"
+                          onClick={() => setLineQty(line.key, Math.min(99, line.quantity + 1))}
+                        >
+                          <Plus className="h-4 w-4" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </article>
@@ -913,20 +929,20 @@ export default function CaptainOrderPad({
             </section>
           </div>
 
-          <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 gap-2 border-t border-neutral-200 bg-white p-3">
+          <div className="safe-bottom fixed inset-x-0 bottom-0 z-50 grid grid-cols-2 gap-2 border-t border-neutral-200 bg-white p-3">
             <button
               type="button"
               disabled={submitting || cartItemCount === 0}
               onClick={() => void submitOrder("kot")}
-              className="min-h-12 rounded-2xl border border-neutral-300 bg-white text-sm font-bold disabled:opacity-40"
+              className="min-h-14 rounded-2xl border border-neutral-300 bg-white text-base font-black disabled:opacity-40 touch-manipulation"
             >
-              KOT & Hold
+              KOT
             </button>
             <button
               type="button"
               disabled={submitting || cartItemCount === 0}
               onClick={() => void submitOrder("bill")}
-              className="min-h-12 rounded-2xl text-base font-bold text-white disabled:opacity-40"
+              className="min-h-14 rounded-2xl text-base font-black text-white disabled:opacity-40 touch-manipulation"
               style={{ backgroundColor: ACCENT }}
             >
               KOT & Bill

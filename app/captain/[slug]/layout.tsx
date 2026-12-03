@@ -26,7 +26,7 @@ export default async function CaptainLayout({
         pendingApprovals={0}
       />
       <CaptainClickWarmup />
-      <main className="min-w-0 flex-1 px-4 pb-32 pt-5 sm:px-6 lg:px-10 lg:py-8">
+      <main className="min-w-0 flex-1 px-3 pb-28 pt-4 sm:px-6 lg:px-10 lg:py-8 lg:pb-10">
         <div className="mx-auto max-w-6xl">{children}</div>
       </main>
     </div>

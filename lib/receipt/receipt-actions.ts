@@ -27,7 +27,25 @@ export function receiptFileBase(model: ReceiptModel): string {
   return `${slug}-${model.kind === "BILL" ? "bill" : "kot"}-${ref}`.replace(/[^a-z0-9._-]+/gi, "-");
 }
 
-function triggerDownload(blob: Blob, filename: string) {
+function isIosLike() {
+  if (typeof navigator === "undefined") return false;
+  return /iPad|iPhone|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
+async function triggerDownload(blob: Blob, filename: string, mime: string) {
+  // iOS Safari often ignores <a download>. Prefer the native share sheet so captains can Save Image.
+  if (isIosLike() && typeof navigator !== "undefined" && typeof navigator.share === "function") {
+    const file = new File([blob], filename, { type: mime });
+    const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean };
+    try {
+      if (!nav.canShare || nav.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: filename });
+        return "shared";
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return "cancelled";
+    }
+  }
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
@@ -37,10 +55,13 @@ function triggerDownload(blob: Blob, filename: string) {
   anchor.click();
   anchor.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  return "downloaded";
 }
 
 export async function downloadReceiptPng(canvas: HTMLCanvasElement, model: ReceiptModel) {
-  triggerDownload(await canvasToBlob(canvas, "image/png"), `${receiptFileBase(model)}.png`);
+  const outcome = await triggerDownload(await canvasToBlob(canvas, "image/png"), `${receiptFileBase(model)}.png`, "image/png");
+  if (outcome === "cancelled") throw new Error("Save cancelled");
+  if (outcome === "shared") return "Shared — tap Save Image";
 }
 
 /** One continuous 80 mm-wide page — the same pixels as the screen. */
@@ -50,7 +71,9 @@ export async function downloadReceiptPdf(canvas: HTMLCanvasElement, model: Recei
   const heightMm = Math.max(40, (canvas.height / canvas.width) * widthMm);
   const doc = new jsPDF({ unit: "mm", format: [widthMm, heightMm], orientation: heightMm > widthMm ? "portrait" : "landscape" });
   doc.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, widthMm, heightMm, undefined, "FAST");
-  triggerDownload(doc.output("blob"), `${receiptFileBase(model)}.pdf`);
+  const outcome = await triggerDownload(doc.output("blob"), `${receiptFileBase(model)}.pdf`, "application/pdf");
+  if (outcome === "cancelled") throw new Error("Save cancelled");
+  if (outcome === "shared") return "Shared — save the PDF";
 }
 
 export type ShareOutcome = "shared" | "whatsapp" | "cancelled";
@@ -83,7 +106,8 @@ export function printReceiptCanvas(canvas: HTMLCanvasElement) {
   document.getElementById("tronx-receipt-print-style")?.remove();
   const style = document.createElement("style");
   style.id = "tronx-receipt-print-style";
-  style.textContent = `#tronx-receipt-print-root{display:none}@page{margin:0;size:80mm auto}@media print{html,body{margin:0!important;padding:0!important;background:#fff!important}body>*:not(#tronx-receipt-print-root){display:none!important}#tronx-receipt-print-root{display:block!important}#tronx-receipt-print-root img{display:block;width:80mm;max-width:100%;height:auto}}`;
+  // Keep the print root in the layout (visually off-screen) so WebKit still paints it for print.
+  style.textContent = `#tronx-receipt-print-root{position:fixed;left:-10000px;top:0;width:80mm;background:#fff;z-index:-1}@page{margin:0;size:80mm auto}@media print{html,body{margin:0!important;padding:0!important;background:#fff!important;height:auto!important}body>*:not(#tronx-receipt-print-root){display:none!important;visibility:hidden!important}#tronx-receipt-print-root{position:static!important;left:auto!important;top:auto!important;display:block!important;visibility:visible!important;width:80mm;max-width:100%;z-index:auto!important}#tronx-receipt-print-root img{display:block;width:80mm;max-width:100%;height:auto}}`;
   const root = document.createElement("div");
   root.id = "tronx-receipt-print-root";
   const image = new Image();
@@ -102,7 +126,7 @@ export function printReceiptCanvas(canvas: HTMLCanvasElement) {
     style.remove();
   };
   window.addEventListener("afterprint", cleanup, { once: true });
-  const go = () => window.setTimeout(() => window.print(), 80);
+  const go = () => window.setTimeout(() => window.print(), 120);
   if (image.complete) go();
   else image.addEventListener("load", go, { once: true });
   window.setTimeout(cleanup, 60_000);
