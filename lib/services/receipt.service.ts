@@ -4,6 +4,7 @@ import { restaurantRepository } from "@/lib/repositories/restaurant.repository";
 import { tableSessionRepository } from "@/lib/repositories/table-session.repository";
 import { buildBillReceipt, toReceiptRestaurant, type ReceiptModel } from "@/lib/receipt/receipt-model";
 import { createReceiptToken, verifyReceiptToken, type ReceiptTokenKind } from "@/lib/receipt/receipt-token";
+import { buildRestaurantUpiSettings, type RestaurantUpiSettings } from "@/lib/upi-payment";
 
 export type ReceiptTarget =
   | { kind: "order"; order: OrderSummary }
@@ -33,7 +34,12 @@ export function issueReceiptToken(restaurantId: string, kind: "order" | "bill", 
   return createReceiptToken({ kind: tokenKind, restaurantId, id });
 }
 
-export type PublicReceipt = { model: ReceiptModel; superseded: boolean };
+export type PublicReceipt = {
+  model: ReceiptModel;
+  superseded: boolean;
+  /** Restaurant UPI so unpaid public bills can show the same pay QR as captain screens. */
+  upiSettings: RestaurantUpiSettings;
+};
 
 /** Public lookup: token → exactly one order/bill → sanitized display model. */
 export async function resolvePublicReceipt(token: string): Promise<PublicReceipt | null> {
@@ -43,15 +49,21 @@ export async function resolvePublicReceipt(token: string): Promise<PublicReceipt
   if (!restaurant || restaurant.isActive === false) return null;
   const receiptRestaurant = toReceiptRestaurant(restaurant);
   const currency = restaurant.currency ?? restaurant.billing?.currency ?? "INR";
+  const upiSettings = buildRestaurantUpiSettings(restaurant);
   try {
     const target = await loadReceiptTarget(payload.r, payload.k === "o" ? "order" : "bill", payload.i);
     if (target.kind === "order") {
-      return { model: buildBillReceipt({ orders: [target.order], restaurant: receiptRestaurant, currency }), superseded: false };
+      return {
+        model: buildBillReceipt({ orders: [target.order], restaurant: receiptRestaurant, currency }),
+        superseded: false,
+        upiSettings,
+      };
     }
     const latest = await tableSessionRepository.latestBill(payload.r, target.bill.tableSessionId);
     return {
       model: buildBillReceipt({ orders: target.orders, restaurant: receiptRestaurant, currency, bill: target.bill }),
       superseded: Boolean(latest && latest.id !== target.bill.id),
+      upiSettings,
     };
   } catch {
     return null;

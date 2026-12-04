@@ -22,5 +22,12 @@ export default async function PublicBillPage({ params }: { params: Promise<{ tok
   const receipt = await resolvePublicReceipt(token);
   if (!receipt) notFound();
   const origin = resolvePublicOrigin({ headers: await headers() });
-  return <PublicReceiptView model={receipt.model} superseded={receipt.superseded} url={`${origin}/bill/${token}`} />;
+  return (
+    <PublicReceiptView
+      model={receipt.model}
+      superseded={receipt.superseded}
+      url={`${origin}/bill/${token}`}
+      upiSettings={receipt.upiSettings}
+    />
+  );
 }

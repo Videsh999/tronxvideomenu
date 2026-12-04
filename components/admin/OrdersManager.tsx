@@ -473,8 +473,8 @@ export default function OrdersManager({
       )}
 
       {paymentModalOrder ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/40 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md space-y-4 rounded-2xl border border-neutral-200 bg-white p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-neutral-900/40 p-3 backdrop-blur-xs sm:items-center sm:p-4">
+          <div className="max-h-[calc(100dvh-1.5rem)] w-full max-w-md space-y-4 overflow-y-auto overscroll-contain rounded-t-3xl border border-neutral-200 bg-white p-5 shadow-2xl sm:rounded-2xl sm:p-6">
             <h3 className="text-lg font-bold">Record payment · #{paymentModalOrder.orderNumber}</h3>
             <p className="text-sm text-neutral-500">
               {orderLocationName(paymentModalOrder)} · <strong className="text-neutral-900">₹{paymentModalOrder.total}</strong>
@@ -486,7 +486,7 @@ export default function OrdersManager({
                   key={method}
                   type="button"
                   onClick={() => setSelectedMethod(method)}
-                  className={`rounded-xl border py-2.5 text-sm font-semibold ${
+                  className={`min-h-12 rounded-xl border text-sm font-bold touch-manipulation ${
                     selectedMethod === method ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-200 text-neutral-700"
                   }`}
                 >
@@ -494,10 +494,19 @@ export default function OrdersManager({
                 </button>
               ))}
             </div>
-            {selectedMethod === "UPI" && upiSettings?.enabled && upiSettings.upiId ? (
-              <UpiPaymentQr upiId={upiSettings.upiId} payeeName={upiSettings.payeeName} staticQrUrl={upiSettings.staticQrUrl} amount={paymentModalOrder.total} orderNumber={paymentModalOrder.orderNumber} compact />
+            {selectedMethod === "UPI" && upiSettings?.enabled ? (
+              <UpiPaymentQr
+                upiId={upiSettings.upiId}
+                payeeName={upiSettings.payeeName}
+                staticQrUrl={upiSettings.staticQrUrl}
+                amount={paymentModalOrder.total}
+                orderNumber={paymentModalOrder.orderNumber}
+                emptyMessage="Set UPI ID in settings so staff can show a payment QR."
+              />
             ) : selectedMethod === "UPI" ? (
-              <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">Configure a dynamic UPI ID or upload a static merchant QR under Settings → Billing & tax → UPI payments.</p>
+              <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm font-bold text-amber-900">
+                UPI QR is turned off. Enable it in Settings → Billing.
+              </p>
             ) : null}
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" disabled={paymentBusy} onClick={() => setPaymentModalOrder(null)} className="rounded-xl border border-neutral-300 px-4 py-2 text-sm">

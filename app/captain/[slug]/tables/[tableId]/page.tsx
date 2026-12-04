@@ -1,6 +1,6 @@
 import { redirect, notFound } from "next/navigation";
 import { requireCaptain } from "@/lib/auth-server";
-import { resolveStaticMerchantQrUrl } from "@/lib/upi-payment";
+import { buildRestaurantUpiSettings } from "@/lib/upi-payment";
 import { tableRepository } from "@/lib/repositories/table.repository";
 import { orderService } from "@/lib/services/order.service";
 import CaptainTableService from "@/components/captain/CaptainTableService";
@@ -42,7 +42,6 @@ export default async function CaptainTableWorkspacePage({
   }
   const ordersById = new Map([...overview.orders, ...tableOrders].map((order) => [order.id, order]));
   const orders = [...ordersById.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-  const isTriparna = restaurant.name.toLowerCase().includes("triparna");
   const running = orders.reduce((sum, order) => sum + order.total, 0);
   return (
     <>
@@ -51,12 +50,7 @@ export default async function CaptainTableWorkspacePage({
       slug={slug}
       restaurantName={restaurant.name}
       currency={restaurant.currency ?? restaurant.billing?.currency ?? "INR"}
-      upiSettings={{
-        enabled: restaurant.billing?.upiEnabled === true || isTriparna,
-        upiId: restaurant.billing?.upiId || (isTriparna ? "9133110805@okbizaxis" : ""),
-        payeeName: restaurant.billing?.upiPayeeName || restaurant.name,
-        staticQrUrl: resolveStaticMerchantQrUrl(restaurant.name, restaurant.billing?.upiStaticQrUrl),
-      }}
+      upiSettings={buildRestaurantUpiSettings(restaurant)}
       table={table}
       initialOrders={orders}
       initialSession={overview.session}

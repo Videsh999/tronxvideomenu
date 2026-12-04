@@ -21,6 +21,7 @@ import type {
   RestaurantTable,
 } from "@/types";
 import { computeBillTotals, lineItemTotal, roundMoney } from "@/lib/order-pricing";
+import UpiPaymentQr from "@/components/shared/UpiPaymentQr";
 
 type CartLine = {
   key: string;
@@ -77,6 +78,7 @@ export default function PosTerminal({
   tables,
   initialTableId,
   initialShift,
+  upiSettings,
 }: Props) {
   const [shift, setShift] = useState(initialShift);
   const [openingFloat, setOpeningFloat] = useState(0);
@@ -449,18 +451,19 @@ export default function PosTerminal({
                           <Minus className="h-3.5 w-3.5" />
                         </button>
                         <span className="min-w-4 text-center text-xs font-bold">{qty}</span>
-                        <button type="button" className="grid h-7 w-7 place-items-center" onClick={() => beginCustomize(dish)}>
-                          <Plus className="h-3.5 w-3.5" />
+                        <button type="button" className="grid h-9 w-9 place-items-center touch-manipulation" onClick={() => beginCustomize(dish)}>
+                          <Plus className="h-4 w-4" />
                         </button>
                       </div>
                     ) : (
                       <button
                         type="button"
                         onClick={() => beginCustomize(dish)}
-                        className="absolute bottom-1.5 right-1.5 grid h-8 w-8 place-items-center rounded-lg text-white"
+                        aria-label={`Add ${dish.name}`}
+                        className="absolute bottom-1.5 right-1.5 grid h-10 w-10 place-items-center rounded-xl text-white touch-manipulation"
                         style={{ backgroundColor: ACCENT }}
                       >
-                        <Plus className="h-4 w-4" />
+                        <Plus className="h-5 w-5" />
                       </button>
                     )}
                   </div>
@@ -470,17 +473,18 @@ export default function PosTerminal({
             })}
           </div>
 
-          <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 space-y-2 border-t border-neutral-200 bg-white p-3">
+          <div className="safe-bottom fixed inset-x-0 bottom-0 z-50 space-y-2 border-t border-neutral-200 bg-white/98 p-3 backdrop-blur">
             {cartCount > 0 ? (
               <button
                 type="button"
                 onClick={() => setScreen("cart")}
-                className="flex min-h-12 w-full items-center justify-between rounded-2xl border border-neutral-200 bg-white px-4 text-sm font-semibold shadow-sm"
+                className="flex min-h-14 w-full items-center justify-between rounded-2xl border border-neutral-200 bg-white px-4 text-base font-bold shadow-sm touch-manipulation"
               >
                 <span className="inline-flex items-center gap-2">
-                  <ShoppingBag className="h-4 w-4 text-blue-700" />
-                  View Cart | {cartCount} Items | {money(grandTotal, currency)}
+                  <ShoppingBag className="h-5 w-5 text-blue-700" />
+                  Cart · {cartCount} · {money(grandTotal, currency)}
                 </span>
+                <span className="text-sm font-black text-blue-700">Open</span>
               </button>
             ) : null}
             <div className="grid grid-cols-2 gap-2">
@@ -488,7 +492,7 @@ export default function PosTerminal({
                 type="button"
                 disabled={pending || cartCount === 0}
                 onClick={() => void submitOrder("hold")}
-                className="min-h-12 rounded-2xl border border-neutral-300 bg-white text-base font-bold disabled:opacity-40"
+                className="min-h-14 rounded-2xl border border-neutral-300 bg-white text-base font-black disabled:opacity-40 touch-manipulation"
               >
                 KOT & Hold
               </button>
@@ -496,7 +500,7 @@ export default function PosTerminal({
                 type="button"
                 disabled={pending || cartCount === 0}
                 onClick={() => void submitOrder("bill")}
-                className="min-h-12 rounded-2xl text-base font-bold text-white disabled:opacity-40"
+                className="min-h-14 rounded-2xl text-base font-black text-white disabled:opacity-40 touch-manipulation"
                 style={{ backgroundColor: ACCENT }}
               >
                 KOT & Bill
@@ -505,42 +509,47 @@ export default function PosTerminal({
           </div>
         </div>
       ) : (
-        <div className="flex min-h-[100dvh] flex-col pb-28">
+        <div className="flex min-h-[100dvh] flex-col pb-36">
           <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-neutral-200 bg-white px-3 py-3">
-            <button type="button" onClick={() => setScreen("menu")} className="grid h-10 w-10 place-items-center" aria-label="Back">
+            <button type="button" onClick={() => setScreen("menu")} className="grid h-11 w-11 place-items-center touch-manipulation" aria-label="Back">
               <ArrowLeft className="h-5 w-5" />
             </button>
             <h1 className="text-lg font-bold">Cart</h1>
           </header>
 
           <div className="space-y-3 p-3">
-            <section className="scrollbar-none flex gap-3 overflow-x-auto pb-1">
+            <section className="space-y-2">
               {cart.map((line) => (
-                <article key={line.key} className="w-40 shrink-0 overflow-hidden rounded-2xl border border-neutral-200 bg-white">
-                  <div className="relative aspect-[4/3] bg-neutral-100">
+                <article key={line.key} className="flex items-stretch gap-3 overflow-hidden rounded-2xl border border-neutral-200 bg-white p-2">
+                  <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-neutral-100">
                     {line.image ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={line.image} alt="" className="h-full w-full object-cover" />
+                      <img src={line.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                     ) : null}
-                    <button
-                      type="button"
-                      onClick={() => setCart((prev) => prev.filter((entry) => entry.key !== line.key))}
-                      className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-black/50 text-white"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
                   </div>
-                  <div className="space-y-2 p-2">
-                    <p className="line-clamp-2 text-xs font-semibold">{line.name}</p>
-                    <p className="text-xs font-bold">{money(line.unitPrice, currency)}</p>
-                    <div className="inline-flex items-center rounded-lg bg-blue-600 text-white">
-                      <button type="button" className="grid h-8 w-8 place-items-center" onClick={() => setQty(line.key, line.quantity - 1)}>
-                        <Minus className="h-3.5 w-3.5" />
+                  <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 py-0.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="line-clamp-2 text-sm font-bold leading-snug">{line.name}</p>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${line.name}`}
+                        onClick={() => setCart((prev) => prev.filter((entry) => entry.key !== line.key))}
+                        className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-rose-600 touch-manipulation"
+                      >
+                        <Trash2 className="h-4 w-4" />
                       </button>
-                      <span className="min-w-5 text-center text-xs font-bold">{line.quantity}</span>
-                      <button type="button" className="grid h-8 w-8 place-items-center" onClick={() => setQty(line.key, Math.min(99, line.quantity + 1))}>
-                        <Plus className="h-3.5 w-3.5" />
-                      </button>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-black tabular-nums">{money(line.unitPrice * line.quantity, currency)}</p>
+                      <div className="inline-flex items-center rounded-xl bg-blue-600 text-white">
+                        <button type="button" className="grid h-10 w-10 place-items-center touch-manipulation" onClick={() => setQty(line.key, line.quantity - 1)}>
+                          <Minus className="h-4 w-4" />
+                        </button>
+                        <span className="min-w-6 text-center text-sm font-bold">{line.quantity}</span>
+                        <button type="button" className="grid h-10 w-10 place-items-center touch-manipulation" onClick={() => setQty(line.key, Math.min(99, line.quantity + 1))}>
+                          <Plus className="h-4 w-4" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </article>
@@ -616,20 +625,38 @@ export default function PosTerminal({
 
             <section className="rounded-2xl border border-neutral-200 bg-white p-3">
               <p className="mb-2 text-xs font-semibold text-neutral-500">Payment Type</p>
-              <div className="flex gap-2 overflow-x-auto">
+              <div className="grid grid-cols-3 gap-2">
                 {(["CASH", "UPI", "CARD"] as PaymentMethod[]).map((method) => (
                   <button
                     key={method}
                     type="button"
                     onClick={() => setPayMethod(method)}
-                    className={`min-h-11 shrink-0 rounded-xl border px-4 text-sm font-semibold ${
-                      payMethod === method ? "border-blue-600 text-blue-700" : "border-neutral-200"
+                    className={`min-h-12 rounded-xl border text-sm font-bold touch-manipulation ${
+                      payMethod === method ? "border-blue-600 bg-blue-50 text-blue-700" : "border-neutral-200"
                     }`}
                   >
                     {method === "CASH" ? "Cash" : method === "UPI" ? "UPI" : "Card"}
                   </button>
                 ))}
               </div>
+              {payMethod === "UPI" ? (
+                <div className="mt-3">
+                  {upiSettings?.enabled ? (
+                    <UpiPaymentQr
+                      upiId={upiSettings.upiId}
+                      payeeName={upiSettings.payeeName}
+                      staticQrUrl={upiSettings.staticQrUrl}
+                      amount={grandTotal}
+                      orderNumber="POS"
+                      emptyMessage="Set UPI ID in settings so staff can show a payment QR."
+                    />
+                  ) : (
+                    <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-bold text-amber-900">
+                      UPI QR is turned off. Enable it in Settings → Billing.
+                    </p>
+                  )}
+                </div>
+              ) : null}
             </section>
 
             <section className="rounded-2xl border border-neutral-200 bg-white p-4">
@@ -680,12 +707,12 @@ export default function PosTerminal({
             </section>
           </div>
 
-          <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 gap-2 border-t border-neutral-200 bg-white p-3">
+          <div className="safe-bottom fixed inset-x-0 bottom-0 z-50 grid grid-cols-2 gap-2 border-t border-neutral-200 bg-white/98 p-3 backdrop-blur">
             <button
               type="button"
               disabled={pending || cartCount === 0}
               onClick={() => void submitOrder("hold")}
-              className="min-h-12 rounded-2xl border border-neutral-300 bg-white text-base font-bold disabled:opacity-40"
+              className="min-h-14 rounded-2xl border border-neutral-300 bg-white text-base font-black disabled:opacity-40 touch-manipulation"
             >
               KOT & Hold
             </button>
@@ -693,7 +720,7 @@ export default function PosTerminal({
               type="button"
               disabled={pending || cartCount === 0}
               onClick={() => void submitOrder("bill")}
-              className="min-h-12 rounded-2xl text-base font-bold text-white disabled:opacity-40"
+              className="min-h-14 rounded-2xl text-base font-black text-white disabled:opacity-40 touch-manipulation"
               style={{ backgroundColor: ACCENT }}
             >
               KOT & Bill

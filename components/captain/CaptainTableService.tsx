@@ -592,9 +592,9 @@ export default function CaptainTableService({
                         unoptimized
                         src={upi.qrImageUrl}
                         alt="UPI QR"
-                        width={240}
-                        height={240}
-                        className="mx-auto mt-2"
+                        width={280}
+                        height={280}
+                        className="mx-auto mt-2 h-auto w-[min(100%,18rem)] max-w-full"
                       />
                     ) : null}
                     <p className="mt-2 text-sm font-semibold">

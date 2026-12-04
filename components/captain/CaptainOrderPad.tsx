@@ -575,7 +575,7 @@ export default function CaptainOrderPad({
                   <div className="relative aspect-[4/3] shrink-0 bg-neutral-100">
                     {img ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={img} alt="" className="h-full w-full object-cover" />
+                      <img src={img} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                     ) : (
                       <div className="grid h-full place-items-center text-neutral-300">
                         <UtensilsCrossed className="h-8 w-8" />

@@ -691,7 +691,16 @@ export default function CustomerMenu({
                 <OrderProgress status={order.status} />
                 {order.items && order.items.length > 0 && <ul className="mt-3 space-y-1.5 border-t border-dashed border-[var(--customer-border)] pt-3">{order.items.map((item, index) => <li key={`${item.dishId}-${index}`} className="text-sm"><div className="flex justify-between gap-3"><span className="font-medium text-[var(--restaurant-text)]"><span className="tabular-nums text-[var(--restaurant-text-muted)]">{item.quantity}×</span> {tc(item.dishNameSnapshot)}</span><span className="text-xs tabular-nums text-[var(--restaurant-text-muted)]">₹{item.itemTotal}</span></div>{item.addons.length > 0 && <p className="mt-0.5 pl-5 text-xs text-[var(--restaurant-text-muted)]">{item.addons.map((addon) => `${tc(addon.nameSnapshot)}${addon.quantity > 1 ? ` × ${addon.quantity}` : ""}`).join(" · ")}</p>}</li>)}</ul>}
                 {upiSettings?.enabled && (upiSettings.upiId || upiSettings.staticQrUrl) && !["PAID", "REFUNDED"].includes(order.payment?.status ?? "UNPAID") && !["CANCELLED", "REJECTED", "REFUNDED"].includes(order.status) ? (
-                  <div className="mt-3"><UpiPaymentQr upiId={upiSettings.upiId} payeeName={upiSettings.payeeName} staticQrUrl={upiSettings.staticQrUrl} amount={order.total} orderNumber={order.orderNumber} compact /></div>
+                  <div className="mt-3">
+                    <UpiPaymentQr
+                      upiId={upiSettings.upiId}
+                      payeeName={upiSettings.payeeName}
+                      staticQrUrl={upiSettings.staticQrUrl}
+                      amount={order.total}
+                      orderNumber={order.orderNumber}
+                      emptyMessage="Set UPI ID in settings so guests can pay by scanning."
+                    />
+                  </div>
                 ) : null}
               </article>)}
             </div>}
@@ -750,7 +759,8 @@ export default function CustomerMenu({
           ) : null}
         </div>
         <div className="mx-auto max-w-7xl px-5 pb-6 empty:hidden sm:px-6 lg:px-8">
-          <InstallApp appName={menu.restaurant.name} className="max-w-md" />
+          {/* Footer-only: never overlay cart / order CTAs */}
+          <InstallApp appName={menu.restaurant.name} className="relative z-0 max-w-md" />
         </div>
         <div className="border-t border-[var(--customer-border)]">
           <p className="mx-auto max-w-7xl px-5 pb-28 pt-5 text-xs text-neutral-400 sm:px-6 lg:px-8">{t("poweredBy")} <Link href="/" className="font-semibold text-neutral-600 hover:text-neutral-900">TRONX</Link></p>
@@ -836,11 +846,11 @@ export default function CustomerMenu({
                     {!dish.isAvailable && <p className="mt-0.5 text-xs font-semibold text-rose-700">{t("currentlyUnavailable")}</p>}
                     <div className="mt-auto flex items-center justify-between pt-2">
                       <div className="flex items-center rounded-full border border-[var(--customer-border)] bg-white">
-                        <button type="button" aria-label={`${t("decrease")} · ${dishName}`} onClick={() => changeQuantity(line.key, -1)} className="grid h-8 w-8 place-items-center rounded-full text-[var(--restaurant-primary)] hover:bg-[var(--customer-cream)]"><Minus className="h-3.5 w-3.5" /></button>
-                        <span className="min-w-6 text-center text-sm font-semibold tabular-nums">{line.quantity}</span>
-                        <button type="button" aria-label={`${t("increase")} · ${dishName}`} onClick={() => changeQuantity(line.key, 1)} className="grid h-8 w-8 place-items-center rounded-full text-[var(--restaurant-primary)] hover:bg-[var(--customer-cream)]"><Plus className="h-3.5 w-3.5" /></button>
+                        <button type="button" aria-label={`${t("decrease")} · ${dishName}`} onClick={() => changeQuantity(line.key, -1)} className="grid h-11 w-11 place-items-center rounded-full text-[var(--restaurant-primary)] touch-manipulation hover:bg-[var(--customer-cream)]"><Minus className="h-4 w-4" /></button>
+                        <span className="min-w-7 text-center text-base font-bold tabular-nums">{line.quantity}</span>
+                        <button type="button" aria-label={`${t("increase")} · ${dishName}`} onClick={() => changeQuantity(line.key, 1)} className="grid h-11 w-11 place-items-center rounded-full text-[var(--restaurant-primary)] touch-manipulation hover:bg-[var(--customer-cream)]"><Plus className="h-4 w-4" /></button>
                       </div>
-                      <button type="button" onClick={() => setCart((current) => current.filter((entry) => entry.key !== line.key))} aria-label={t("remove", { name: dishName })} className="grid h-8 w-8 place-items-center rounded-full text-rose-700/80 transition hover:bg-rose-50 hover:text-rose-700"><Trash2 className="h-4 w-4" /></button>
+                      <button type="button" onClick={() => setCart((current) => current.filter((entry) => entry.key !== line.key))} aria-label={t("remove", { name: dishName })} className="grid h-11 w-11 place-items-center rounded-full text-rose-700/80 touch-manipulation transition hover:bg-rose-50 hover:text-rose-700"><Trash2 className="h-4 w-4" /></button>
                     </div>
                   </div>
                 </article>;

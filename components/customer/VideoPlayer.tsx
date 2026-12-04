@@ -8,7 +8,8 @@ import type HlsType from "hls.js";
  * first, then visible loops start a few at a time. Off-screen videos stay on
  * their photo so opening the menu does not freeze.
  */
-const VISIBLE_PLAYER_CAP = 8;
+/** Keep phone GPUs calm — only a few loops at once (desktop can still hit the cap). */
+const VISIBLE_PLAYER_CAP = 4;
 
 type Candidate = {
   visible: boolean;

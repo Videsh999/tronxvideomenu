@@ -425,7 +425,14 @@ export default function CaptainOrders({
             ) : selectedMethod === "UPI" && upiRequest ? (
               <section className="rounded-2xl border border-neutral-200 bg-white p-4 text-center">
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-neutral-500">Scan to pay · {upiRequest.status}</p>
-                {upiRequest.qrImageUrl ? <img src={upiRequest.qrImageUrl} alt={`Dynamic UPI QR for bill ${paymentModalOrder.orderNumber}`} className="mx-auto mt-3 h-64 w-64 max-w-full rounded-xl object-contain" /> : null}
+                {upiRequest.qrImageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- provider-hosted QR data URL / CDN
+                  <img
+                    src={upiRequest.qrImageUrl}
+                    alt={`Dynamic UPI QR for bill ${paymentModalOrder.orderNumber}`}
+                    className="mx-auto mt-3 h-auto w-[min(100%,18rem)] max-w-full rounded-xl object-contain"
+                  />
+                ) : null}
                 <p className="mt-2 text-2xl font-black tabular-nums">₹{upiRequest.amount.toFixed(2)}</p>
                 <p className="text-xs text-neutral-500">{restaurantName} · Bill #{paymentModalOrder.orderNumber} · Table {paymentModalOrder.tableNumber}</p>
                 <p className="mt-2 break-all font-mono text-[11px] text-neutral-400">Ref {upiRequest.paymentReferenceId} · expires {new Date(upiRequest.expiresAt).toLocaleTimeString()}</p>
@@ -453,11 +460,11 @@ export default function CaptainOrders({
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
-                disabled={paymentBusy || selectedMethod === "UPI"}
+                disabled={paymentBusy}
                 onClick={() => setPaymentModalOrder(null)}
-                className="rounded-xl border border-neutral-300 px-4 py-2 text-sm"
+                className="min-h-12 rounded-xl border border-neutral-300 px-4 text-sm font-semibold touch-manipulation"
               >
-                Cancel
+                Close
               </button>
               <button
                 type="button"

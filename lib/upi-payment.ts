@@ -5,6 +5,14 @@ export type UpiPaymentDetails = {
   orderNumber: string | number;
 };
 
+/** Display settings for captain / guest / admin / public bill UPI QR surfaces. */
+export type RestaurantUpiSettings = {
+  enabled: boolean;
+  upiId: string;
+  payeeName: string;
+  staticQrUrl?: string;
+};
+
 export function isValidUpiId(value: string) {
   return /^[A-Za-z0-9._-]{2,256}@[A-Za-z][A-Za-z0-9.-]{1,64}$/.test(value.trim());
 }
@@ -13,6 +21,32 @@ export function isValidUpiId(value: string) {
 export function resolveStaticMerchantQrUrl(restaurantName: string, configuredUrl?: string) {
   if (configuredUrl) return configuredUrl;
   return restaurantName.toLowerCase().includes("triparna") ? "/upi/triparna-kitchen-static.png" : undefined;
+}
+
+/**
+ * Single source for restaurant UPI display. Never invents a VPA — only uses billing.upiId
+ * when valid, plus optional static merchant QR from settings / known restaurant artwork.
+ */
+export function buildRestaurantUpiSettings(restaurant: {
+  name: string;
+  billing?: {
+    upiEnabled?: boolean;
+    upiId?: string;
+    upiPayeeName?: string;
+    upiStaticQrUrl?: string;
+  };
+}): RestaurantUpiSettings {
+  const billing = restaurant.billing;
+  const configuredId = (billing?.upiId ?? "").trim();
+  const upiId = isValidUpiId(configuredId) ? configuredId : "";
+  const staticQrUrl = resolveStaticMerchantQrUrl(restaurant.name, billing?.upiStaticQrUrl);
+  const enabled = billing?.upiEnabled === true || Boolean(staticQrUrl);
+  return {
+    enabled,
+    upiId,
+    payeeName: (billing?.upiPayeeName || restaurant.name).trim() || restaurant.name,
+    staticQrUrl,
+  };
 }
 
 export function buildUpiPaymentUri(details: UpiPaymentDetails) {
