@@ -244,16 +244,8 @@ body {
 
 .customer-card {
   border-color: transparent;
-  background: #ffffff;
+  background: transparent;
   border-radius: 1.25rem;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .customer-card:hover {
-    box-shadow: 0 18px 40px -18px rgba(17, 17, 17, 0.28);
-    transform: translateY(-4px);
-  }
 }
 
 .customer-input {
