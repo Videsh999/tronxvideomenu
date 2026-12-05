@@ -48,7 +48,7 @@ export default function DishCard({
 
   return (
     <article
-      className="customer-card group relative flex h-full w-full flex-col text-left has-[button:active]:scale-[0.98]"
+      className="customer-card group relative flex h-full w-full flex-col text-left"
     >
       <button
         type="button"
@@ -64,7 +64,7 @@ export default function DishCard({
             alt={name}
             priority={priority}
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className="object-cover object-center transition duration-700 group-hover:scale-[1.06]"
+            className="object-cover object-center"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-neutral-100 to-neutral-200">
@@ -117,14 +117,14 @@ export default function DishCard({
         )}
       </div>
 
-      <div className="relative z-[1] grid h-[9.25rem] shrink-0 grid-rows-[2.625rem_2.25rem_2.75rem] items-start gap-y-1 px-1 pb-1 pt-3 sm:h-[9.9rem] sm:grid-rows-[3.15rem_2.4rem_2.75rem]">
-        <div className="flex h-full items-start gap-1.5 overflow-hidden">
-          <h3 className="font-condensed line-clamp-2 min-w-0 flex-1 text-xl uppercase leading-[1.05] text-[var(--restaurant-text,#241416)] transition-colors group-hover:text-[var(--restaurant-primary)] sm:text-2xl">
+      <div className="relative z-[1] grid h-[9.25rem] shrink-0 grid-rows-[2.625rem_2.25rem_2.75rem] items-start gap-y-1 overflow-hidden px-1 pb-1 pt-3 sm:h-[9.9rem] sm:grid-rows-[3.15rem_2.4rem_2.75rem] [&>*]:min-h-0 [&>*]:overflow-hidden">
+        <div className="flex h-full items-start gap-1.5">
+          <h3 className="font-condensed line-clamp-2 min-w-0 flex-1 text-xl uppercase leading-[1.05] text-[var(--restaurant-text,#241416)] sm:text-2xl">
             {name || dish.name}
           </h3>
           <SpeakButton text={name || dish.name} originalText={dish.name} className="relative z-20 shrink-0" />
         </div>
-        <p className="line-clamp-2 h-full overflow-hidden text-xs leading-snug text-[var(--restaurant-text-muted,#7e6568)] sm:text-[13px]">
+        <p className="line-clamp-2 h-full text-xs leading-snug text-[var(--restaurant-text-muted,#7e6568)] sm:text-[13px]">
           {description || "\u00a0"}
         </p>
 
@@ -155,7 +155,7 @@ export default function DishCard({
           </div>
           <span
             aria-hidden="true"
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--restaurant-text,#241416)] text-[var(--restaurant-on-primary,#ffffff)] shadow-[0_8px_18px_-8px_rgba(0,0,0,0.6)] transition group-hover:bg-[var(--restaurant-primary)] sm:h-10 sm:w-10"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--restaurant-text,#241416)] text-[var(--restaurant-on-primary,#ffffff)] shadow-[0_8px_18px_-8px_rgba(0,0,0,0.6)] sm:h-10 sm:w-10"
           >
             {canOrder && dish.isAvailable ? <Plus className="h-4 w-4" /> : <ArrowUpRight className="h-4 w-4" />}
           </span>
