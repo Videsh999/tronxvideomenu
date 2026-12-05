@@ -61,10 +61,10 @@ export default function FeaturedCarousel({ title, dishes, onSelect, videoMenuEna
         {dishes.map((dish, index) => {
           const name = tc(dish.name);
           return (
-            <div key={dish.id} className="group relative aspect-[3/4] w-[44%] shrink-0 snap-start overflow-hidden rounded-[1.25rem] bg-neutral-200 sm:w-[30%] md:w-[23%] lg:w-[18.5%]">
+            <div key={dish.id} className="group relative aspect-square w-[44%] shrink-0 snap-start overflow-hidden rounded-[1.25rem] bg-neutral-200 sm:w-[30%] md:w-[23%] lg:w-[18.5%]">
               <button type="button" onClick={() => onSelect(dish)} aria-label={`${name}, ₹${dish.price}`} className="absolute inset-0 z-10" />
               {dish.imageUrl ? (
-                <SmartImage src={dish.imageUrl} alt="" sizes="(max-width: 640px) 45vw, 240px" priority={index === 0} className="object-cover transition duration-700 group-hover:scale-105" />
+                <SmartImage src={dish.imageUrl} alt="" sizes="(max-width: 640px) 45vw, 240px" priority={index === 0} className="object-cover object-center transition duration-700 group-hover:scale-105" />
               ) : (
                 <span className="grid h-full w-full place-items-center text-neutral-400"><Utensils className="h-8 w-8" /></span>
               )}
@@ -74,7 +74,7 @@ export default function FeaturedCarousel({ title, dishes, onSelect, videoMenuEna
               ) : null}
               <SpeakButton text={name} originalText={dish.name} tone="dark" className="absolute right-2.5 top-2.5 z-20 backdrop-blur-md" />
               <span className="pointer-events-none absolute inset-x-0 bottom-0 p-3 text-center text-white sm:p-4">
-                <span className="font-condensed block text-xl uppercase sm:text-2xl">{name}</span>
+                <span className="font-condensed line-clamp-2 block min-h-[2.1em] text-xl uppercase leading-[1.05] sm:text-2xl">{name}</span>
                 <span className="mt-1 block text-sm font-semibold tabular-nums text-white/85">₹{dish.price}</span>
               </span>
             </div>

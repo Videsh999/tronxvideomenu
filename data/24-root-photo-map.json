@@ -1,0 +1,342 @@
+{
+  "restaurantId": "24-root",
+  "restaurantSlug": "24-root",
+  "storage": "Customer menu reads dish.imageUrl from MongoDB. Existing photos are Cloudinary URLs under res.cloudinary.com/dqfoigr0i/tronx/24-root/media. These files are optimized WebP stand-ins served from public/ until scripts/upload-24-root-photos.ts copies them into Cloudinary and sets imageUrl. A saved imageUrl always wins over this map.",
+  "photos": [
+    {
+      "dishId": "dish-1794575962170-53k3ue",
+      "name": "Korean Rice Bowl (Veg)",
+      "category": "Bowls",
+      "publicPath": "/menu-photos/24-root/korean-rice-bowl-veg.webp",
+      "sourceFile": "24 Roots Tronx Photos/Digital Menu/korean bowl.jpg"
+    },
+    {
+      "dishId": "dish-1794575952690-ydlr0t",
+      "name": "Avocado Smoothie Bowl",
+      "category": "Breakfast & Brunch",
+      "publicPath": "/menu-photos/24-root/avocado-smoothie-bowl.webp",
+      "sourceFile": "24 Roots Tronx Photos/Digital Menu/Avocado Smoothie Bowl.jpg"
+    },
+    {
+      "dishId": "dish-1794575963783-iid6yk",
+      "name": "Butter Chicken",
+      "category": "Flatbreads",
+      "publicPath": "/menu-photos/24-root/butter-chicken.webp",
+      "sourceFile": "24 Roots Tronx Photos/Food \u2013 manual crops/Pizza/DSCF9084.jpg"
+    },
+    {
+      "dishId": "dish-1794575979104-iual3q",
+      "name": "Chicken Meatball Coconut Curry",
+      "category": "November Specials \u2013 Comfort Bowls",
+      "publicPath": "/menu-photos/24-root/chicken-meatball-coconut-curry.webp",
+      "sourceFile": "24 Roots Tronx Photos/Digital Menu/Chicken Meatball Coconut Curry.jpg"
+    },
+    {
+      "dishId": "dish-1794575979908-cviloj",
+      "name": "Grilled Cottage Cheese Quinoa Bowl",
+      "category": "November Specials \u2013 Healthy Bowls",
+      "publicPath": "/menu-photos/24-root/grilled-cottage-cheese-quinoa-bowl.webp",
+      "sourceFile": "24 Roots Tronx Photos/Digital Menu/Grilled Cottage Cheese Quinoa Bowl.jpg"
+    },
+    {
+      "dishId": "dish-1794575977695-zxalf7",
+      "name": "Chicken Focaccia Sando",
+      "category": "November Specials \u2013 Sandwiches & Burgers",
+      "publicPath": "/menu-photos/24-root/chicken-focaccia-sando.webp",
+      "sourceFile": "24 Roots Tronx Photos/Digital Menu/Chicken Focaccia Sando JPG.jpg"
+    },
+    {
+      "dishId": "dish-1794575972860-zsy5jq",
+      "name": "Egg Florentine",
+      "category": "November Specials \u2013 The Morning Table",
+      "publicPath": "/menu-photos/24-root/egg-florentine.webp",
+      "sourceFile": "24 Roots Tronx Photos/Digital Menu/Egg Florentine,.jpg"
+    },
+    {
+      "dishId": "dish-1794575954505-nf3dk2",
+      "name": "Pesto Grilled Open Toast (Veg)",
+      "category": "Open Toastie",
+      "publicPath": "/menu-photos/24-root/pesto-grilled-open-toast-veg.webp",
+      "sourceFile": "24 Roots Tronx Photos/Digital Menu/Pesto Grilled Open Toast (Veg).jpg"
+    },
+    {
+      "dishId": "dish-1794575960548-zoxval",
+      "name": "Alfredo (Veg)",
+      "category": "Pasta",
+      "publicPath": "/menu-photos/24-root/alfredo-veg.webp",
+      "sourceFile": "24 Roots Tronx Photos/Digital Menu/Alfredo (Veg).jpg"
+    }
+  ],
+  "unmatchedItems": [
+    {
+      "dishId": "dish-1794575971855-5s3t3l",
+      "name": "Add Prawns",
+      "category": "Add-ons",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575969830-v9ag8i",
+      "name": "Almond Milk",
+      "category": "Add-ons",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575971048-3muw3e",
+      "name": "Banana Wafers",
+      "category": "Add-ons",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575970032-n4c75q",
+      "name": "Cinnamon Syrup",
+      "category": "Add-ons",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575970644-8fbwqb",
+      "name": "Extra Chicken",
+      "category": "Add-ons",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575970435-prlhix",
+      "name": "Extra Espresso Shot",
+      "category": "Add-ons",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575971451-aqp9up",
+      "name": "Extra Fried Egg",
+      "category": "Add-ons",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575971250-o0hj5a",
+      "name": "Extra Sausage",
+      "category": "Add-ons",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575970846-6zs9sf",
+      "name": "Extra Sourdough",
+      "category": "Add-ons",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575969426-yhvecn",
+      "name": "Hazelnut Syrup",
+      "category": "Add-ons",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575970233-7dul27",
+      "name": "Oat Milk",
+      "category": "Add-ons",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575971653-vvs8jv",
+      "name": "Scoop of Ice Cream",
+      "category": "Add-ons",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575969628-zmpqd6",
+      "name": "Vanilla Syrup",
+      "category": "Add-ons",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575951277-io2g68",
+      "name": "Classic Spanish Omelette",
+      "category": "Breakfast & Brunch",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575952286-3t936d",
+      "name": "Honey Toast",
+      "category": "Breakfast & Brunch",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575951075-50ju8g",
+      "name": "Sausage & Cheddar Omelette",
+      "category": "Breakfast & Brunch",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575942404-v51417",
+      "name": "Vanilla Cream",
+      "category": "Cold Brew",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575967414-aolz7f",
+      "name": "Avocado Cheesecake",
+      "category": "Desserts",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575943817-73jcim",
+      "name": "Jaggery Spice & Ginger Latte",
+      "category": "House Favourites (Hot)",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575945232-r28xmk",
+      "name": "Date Latte",
+      "category": "House Favourites (Iced)",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575976689-rbobre",
+      "name": "Beetroot & Cheese Croquettes",
+      "category": "November Specials \u2013 Appetisers",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575976891-umzrxc",
+      "name": "Nachos Bowl",
+      "category": "November Specials \u2013 Appetisers",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575977092-vba7jb",
+      "name": "Peri Peri Chicken Strips",
+      "category": "November Specials \u2013 Appetisers",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575975283-utpq36",
+      "name": "Diet Coke & Espresso",
+      "category": "November Specials \u2013 Chilled Craft",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575975081-oaeggh",
+      "name": "Ginger Espresso Tonic",
+      "category": "November Specials \u2013 Chilled Craft",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575976087-me767l",
+      "name": "Apple, Beetroot & Carrot",
+      "category": "November Specials \u2013 Cold-Pressed",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575975885-ovbx1l",
+      "name": "Nagpur Orange & Ginger",
+      "category": "November Specials \u2013 Cold-Pressed",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575978902-dcd644",
+      "name": "Cottage Cheese Curry Bowl",
+      "category": "November Specials \u2013 Comfort Bowls",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575974276-g6fuvx",
+      "name": "Hazelnut Vietnamese Coffee",
+      "category": "November Specials \u2013 Craft Coffee",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575974075-9myl3n",
+      "name": "Honey Susu",
+      "category": "November Specials \u2013 Craft Coffee",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575979706-tptunh",
+      "name": "Grilled Chicken Quinoa Bowl",
+      "category": "November Specials \u2013 Healthy Bowls",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575977897-mz1wg8",
+      "name": "Grilled Berry Sandwich",
+      "category": "November Specials \u2013 Sandwiches & Burgers",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575978300-d8emt3",
+      "name": "Mushroom & Cheese Burger",
+      "category": "November Specials \u2013 Sandwiches & Burgers",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575973062-hred4q",
+      "name": "Chicken Keema & Brioche",
+      "category": "November Specials \u2013 The Morning Table",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575972659-0lm9tn",
+      "name": "Chicken Spinach Florentine",
+      "category": "November Specials \u2013 The Morning Table",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575972457-qpiviw",
+      "name": "Mushroom Spinach Cheesy Florentine",
+      "category": "November Specials \u2013 The Morning Table",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575954707-lrhqfw",
+      "name": "Pesto Grilled Open Toast (Chicken)",
+      "category": "Open Toastie",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575960750-4j4xgw",
+      "name": "Alfredo (Chicken)",
+      "category": "Pasta",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575948860-8jrs12",
+      "name": "Bottled Mineral Water",
+      "category": "Refreshers",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575955511-pi6az0",
+      "name": "Veg Caesar Salad",
+      "category": "Salads",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575965801-v6jpma",
+      "name": "Chicken Souvlaki",
+      "category": "Small Plates",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575965600-vi7xth",
+      "name": "Paneer Thecha",
+      "category": "Small Plates",
+      "reason": "No Drive photo could be matched confidently to this item."
+    },
+    {
+      "dishId": "dish-1794575964587-vw8u9p",
+      "name": "Peri Peri Fries",
+      "category": "Small Plates",
+      "reason": "No Drive photo could be matched confidently to this item."
+    }
+  ],
+  "unplacedImages": [
+    "24 Roots Tronx Photos/Digital Menu/Nachos Bowl.jpg \u2014 filename says Nachos Bowl, but the photo is a shredded salad with pomegranate, not corn chips, beans, salsa, and sour cream.",
+    "24 Roots Tronx Photos/Food \u2013 manual crops/Open Tost/Mixed Berry Toast.jpg \u2014 berry toast with cream and crumble. Grilled Berry Sandwich is berry compote with red cheddar, and Honey Toast is brioche, mascarpone, and honey.",
+    "Food/Sides/Sheesh Tauk.jpg \u2014 grilled chicken on flatbread. Not labeled as Chicken Souvlaki, and the menu has no Sheesh Tauk item.",
+    "Drinks/Hot -iced - cold bre/Jag Sherato.jpg \u2014 small layered coffee. Not a match for Jaggery Spice & Ginger Latte.",
+    "Food/Pasta/Tuscan Fettuccine.jpg \u2014 creamy pasta with tomato and mushrooms, not the Alfredo already matched from the Digital Menu folder.",
+    "Food/Bowls/Burger bowl.jpg, Food/Breakfast/Soft Egg Romesco.jpg, and Food/Sandwitch/Caprese sandwich.jpg \u2014 no current missing item matches these plates.",
+    "Dessert, breakfast, and pizza DSCF crops mostly repeat dishes that already have photos (brownie, cookie, cheesecake, hummus, farm-to-table style pizzas).",
+    "Insta Shots are unlabeled drink and pour-over frames. None is clearly Vanilla Cream, Date Latte, Honey Susu, Hazelnut Vietnamese Coffee, Ginger Espresso Tonic, or Diet Coke & Espresso.",
+    "Shiv is a portrait series, not food.",
+    "Add-on items (syrups, milks, extra egg, and similar) have no product photos in the folder."
+  ]
+}

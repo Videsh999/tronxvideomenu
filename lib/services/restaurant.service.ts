@@ -21,6 +21,7 @@ import { getWifiCustomerDetails, resolveWifiConfigurationUpdate } from "@/lib/wi
 import { menuOfferRepository } from "@/lib/repositories/menu-offer.repository";
 import { stampDishesWithOffer } from "@/lib/offers/menu-offer";
 import { hasRestaurantFeature } from "@/lib/features";
+import { applyTwentyFourRootPhotos } from "@/lib/menus/24-root-photos";
 
 export type RestaurantWifiAdminView = {
   ssid: string;
@@ -66,11 +67,14 @@ async function loadFullMenu(idOrSlug: string): Promise<RestaurantMenu | null> {
       : Promise.resolve(null),
   ]);
 
-  const dishes = stampDishesWithOffer(
-    rawDishes
-      .map((dish) => toCustomerDish(dish, addonGroups))
-      .filter((dish) => dish.isAvailable !== false),
-    activeOffer,
+  const dishes = applyTwentyFourRootPhotos(
+    restaurant,
+    stampDishesWithOffer(
+      rawDishes
+        .map((dish) => toCustomerDish(dish, addonGroups))
+        .filter((dish) => dish.isAvailable !== false),
+      activeOffer,
+    ),
   );
   const normalized = normalizeRestaurant(restaurant);
   normalized.hasGuestWifi = Boolean(restaurant.wifi?.ssid?.trim());

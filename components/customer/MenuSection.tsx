@@ -46,16 +46,16 @@ export default function MenuSection({
       className="scroll-mt-36"
     >
       <header className="mb-7 text-center sm:mb-9">
-        <h2 id={`category-heading-${category.id}`} className="section-rule font-condensed justify-center text-4xl uppercase text-[var(--restaurant-text)] sm:text-5xl">
-          {tc(category.name)}
+        <h2 id={`category-heading-${category.id}`} className="section-rule font-condensed w-full justify-center text-3xl uppercase leading-none text-[var(--restaurant-text)] sm:text-4xl lg:text-5xl">
+          <span className="line-clamp-2 min-h-[2.1em] text-balance">{tc(category.name)}</span>
         </h2>
-        <p className="mt-2 text-xs font-medium text-neutral-500">
+        <p className="mt-2 line-clamp-1 min-h-[1.25rem] text-xs font-medium text-neutral-500">
           {tn("itemCount", categoryDishes.length)}
           {category.description ? <span className="hidden sm:inline"> · {tc(category.description)}</span> : null}
         </p>
       </header>
 
-      <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-4">
+      <div className="grid grid-cols-2 items-stretch gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-4">
         {categoryDishes.map((dish, index) => (
           <DishCard
             key={dish.id}
