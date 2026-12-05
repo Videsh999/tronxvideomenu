@@ -46,6 +46,13 @@
       "sourceFile": "24 Roots Tronx Photos/Digital Menu/Chicken Focaccia Sando JPG.jpg"
     },
     {
+      "dishId": "dish-1794575977897-mz1wg8",
+      "name": "Grilled Berry Sandwich",
+      "category": "November Specials \u2013 Sandwiches & Burgers",
+      "publicPath": "/menu-photos/24-root/grilled-berry-sandwich.webp",
+      "sourceFile": "24 Roots Tronx Photos/Food \u2013 manual crops/Open Tost/Mixed Berry Toast.jpg"
+    },
+    {
       "dishId": "dish-1794575972860-zsy5jq",
       "name": "Egg Florentine",
       "category": "November Specials \u2013 The Morning Table",
@@ -65,6 +72,13 @@
       "category": "Pasta",
       "publicPath": "/menu-photos/24-root/alfredo-veg.webp",
       "sourceFile": "24 Roots Tronx Photos/Digital Menu/Alfredo (Veg).jpg"
+    },
+    {
+      "dishId": "dish-1794575965801-v6jpma",
+      "name": "Chicken Souvlaki",
+      "category": "Small Plates",
+      "publicPath": "/menu-photos/24-root/chicken-souvlaki.webp",
+      "sourceFile": "Food/Sides/Sheesh Tauk.jpg"
     }
   ],
   "unmatchedItems": [
@@ -255,12 +269,6 @@
       "reason": "No Drive photo could be matched confidently to this item."
     },
     {
-      "dishId": "dish-1794575977897-mz1wg8",
-      "name": "Grilled Berry Sandwich",
-      "category": "November Specials \u2013 Sandwiches & Burgers",
-      "reason": "No Drive photo could be matched confidently to this item."
-    },
-    {
       "dishId": "dish-1794575978300-d8emt3",
       "name": "Mushroom & Cheese Burger",
       "category": "November Specials \u2013 Sandwiches & Burgers",
@@ -309,12 +317,6 @@
       "reason": "No Drive photo could be matched confidently to this item."
     },
     {
-      "dishId": "dish-1794575965801-v6jpma",
-      "name": "Chicken Souvlaki",
-      "category": "Small Plates",
-      "reason": "No Drive photo could be matched confidently to this item."
-    },
-    {
       "dishId": "dish-1794575965600-vi7xth",
       "name": "Paneer Thecha",
       "category": "Small Plates",
@@ -328,15 +330,12 @@
     }
   ],
   "unplacedImages": [
-    "24 Roots Tronx Photos/Digital Menu/Nachos Bowl.jpg \u2014 filename says Nachos Bowl, but the photo is a shredded salad with pomegranate, not corn chips, beans, salsa, and sour cream.",
-    "24 Roots Tronx Photos/Food \u2013 manual crops/Open Tost/Mixed Berry Toast.jpg \u2014 berry toast with cream and crumble. Grilled Berry Sandwich is berry compote with red cheddar, and Honey Toast is brioche, mascarpone, and honey.",
-    "Food/Sides/Sheesh Tauk.jpg \u2014 grilled chicken on flatbread. Not labeled as Chicken Souvlaki, and the menu has no Sheesh Tauk item.",
-    "Drinks/Hot -iced - cold bre/Jag Sherato.jpg \u2014 small layered coffee. Not a match for Jaggery Spice & Ginger Latte.",
-    "Food/Pasta/Tuscan Fettuccine.jpg \u2014 creamy pasta with tomato and mushrooms, not the Alfredo already matched from the Digital Menu folder.",
-    "Food/Bowls/Burger bowl.jpg, Food/Breakfast/Soft Egg Romesco.jpg, and Food/Sandwitch/Caprese sandwich.jpg \u2014 no current missing item matches these plates.",
-    "Dessert, breakfast, and pizza DSCF crops mostly repeat dishes that already have photos (brownie, cookie, cheesecake, hummus, farm-to-table style pizzas).",
-    "Insta Shots are unlabeled drink and pour-over frames. None is clearly Vanilla Cream, Date Latte, Honey Susu, Hazelnut Vietnamese Coffee, Ginger Espresso Tonic, or Diet Coke & Espresso.",
-    "Shiv is a portrait series, not food.",
-    "Add-on items (syrups, milks, extra egg, and similar) have no product photos in the folder."
+    "24 Roots Tronx Photos/Digital Menu/Nachos Bowl.jpg \u2014 shredded salad with pomegranate, not corn chips, beans, salsa, and sour cream.",
+    "Drinks/Hot -iced - cold bre/Jag Sherato.jpg \u2014 small layered coffee, not Jaggery Spice & Ginger Latte.",
+    "Food/Pasta/Tuscan Fettuccine.jpg \u2014 creamy pasta with tomato and mushrooms. Alfredo (Veg) already uses the Digital Menu Alfredo photo.",
+    "Food/Bowls/Burger bowl.jpg, Food/Breakfast/Soft Egg Romesco.jpg, and Food/Sandwitch/Caprese sandwich.jpg do not match a missing menu item.",
+    "Dessert, breakfast, and pizza shots repeat dishes that already have photos.",
+    "Insta Shots are coffees, pour-overs, and the cafe interior. Shiv is a portrait series.",
+    "Add-ons have no product photos."
   ]
 }

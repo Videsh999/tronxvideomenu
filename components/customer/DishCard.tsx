@@ -117,18 +117,18 @@ export default function DishCard({
         )}
       </div>
 
-      <div className="relative z-[1] flex flex-1 flex-col px-1 pb-1 pt-3">
-        <div className="flex items-start gap-1.5">
-          <h3 className="font-condensed line-clamp-2 min-h-[2.1em] min-w-0 flex-1 text-xl uppercase leading-[1.05] text-[var(--restaurant-text,#241416)] transition-colors group-hover:text-[var(--restaurant-primary)] sm:text-2xl">
+      <div className="relative z-[1] grid h-[9.25rem] shrink-0 grid-rows-[2.625rem_2.25rem_2.75rem] items-start gap-y-1 px-1 pb-1 pt-3 sm:h-[9.9rem] sm:grid-rows-[3.15rem_2.4rem_2.75rem]">
+        <div className="flex h-full items-start gap-1.5 overflow-hidden">
+          <h3 className="font-condensed line-clamp-2 min-w-0 flex-1 text-xl uppercase leading-[1.05] text-[var(--restaurant-text,#241416)] transition-colors group-hover:text-[var(--restaurant-primary)] sm:text-2xl">
             {name || dish.name}
           </h3>
-          <SpeakButton text={name || dish.name} originalText={dish.name} className="relative z-20 -mt-0.5 shrink-0" />
+          <SpeakButton text={name || dish.name} originalText={dish.name} className="relative z-20 shrink-0" />
         </div>
-        <p className="mt-1.5 line-clamp-2 min-h-[2.75em] text-xs leading-snug text-[var(--restaurant-text-muted,#7e6568)] sm:text-[13px]">
+        <p className="line-clamp-2 h-full overflow-hidden text-xs leading-snug text-[var(--restaurant-text-muted,#7e6568)] sm:text-[13px]">
           {description || "\u00a0"}
         </p>
 
-        <div className="mt-auto flex min-h-[3.25rem] items-center justify-between gap-2 pt-3">
+        <div className="flex h-full items-center justify-between gap-2">
           <div className="min-w-0">
             {typeof dish.offerPrice === "number" && Number.isFinite(dish.offerPrice) ? (
               <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
