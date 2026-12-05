@@ -202,17 +202,35 @@ body {
 
 .section-rule {
   display: flex;
-  align-items: center;
-  gap: 1rem;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.section-rule > span {
+  min-width: 0;
+  flex: 1 1 auto;
+  text-align: center;
 }
 
 .section-rule::before,
 .section-rule::after {
   content: "";
   height: 1px;
-  flex: 1;
-  max-width: 7rem;
+  flex: 1 0 1.5rem;
+  max-width: 2.75rem;
+  margin-top: 0.55em;
   background: linear-gradient(to var(--rule-dir, right), transparent, color-mix(in srgb, var(--restaurant-text) 25%, transparent));
+}
+
+@media (min-width: 640px) {
+  .section-rule {
+    gap: 1rem;
+  }
+
+  .section-rule::before,
+  .section-rule::after {
+    max-width: 7rem;
+  }
 }
 
 .section-rule::after {

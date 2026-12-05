@@ -48,7 +48,7 @@ export default function DishCard({
 
   return (
     <article
-      className="customer-card group relative flex w-full flex-col text-left has-[button:active]:scale-[0.98]"
+      className="customer-card group relative flex h-full w-full flex-col text-left has-[button:active]:scale-[0.98]"
     >
       <button
         type="button"
@@ -57,14 +57,14 @@ export default function DishCard({
         className="absolute inset-0 z-10 rounded-[1.25rem]"
       />
 
-      <div className="relative aspect-square w-full overflow-hidden rounded-[1.25rem] bg-neutral-100">
+      <div className="relative aspect-square w-full shrink-0 overflow-hidden rounded-[1.25rem] bg-neutral-100">
         {dish.imageUrl ? (
           <SmartImage
             src={dish.imageUrl}
             alt={name}
             priority={priority}
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className="object-cover transition duration-700 group-hover:scale-[1.06]"
+            className="object-cover object-center transition duration-700 group-hover:scale-[1.06]"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-neutral-100 to-neutral-200">
@@ -117,20 +117,18 @@ export default function DishCard({
         )}
       </div>
 
-      <div className="relative z-[1] flex flex-1 flex-col px-1 pb-1 pt-3">
-        <div className="flex items-start gap-1.5">
-          <h3 className="font-condensed min-w-0 flex-1 text-xl uppercase leading-none text-[var(--restaurant-text,#241416)] transition-colors group-hover:text-[var(--restaurant-primary)] sm:text-2xl">
+      <div className="relative z-[1] grid h-[9.25rem] shrink-0 grid-rows-[2.625rem_2.25rem_2.75rem] items-start gap-y-1 px-1 pb-1 pt-3 sm:h-[9.9rem] sm:grid-rows-[3.15rem_2.4rem_2.75rem]">
+        <div className="flex h-full items-start gap-1.5 overflow-hidden">
+          <h3 className="font-condensed line-clamp-2 min-w-0 flex-1 text-xl uppercase leading-[1.05] text-[var(--restaurant-text,#241416)] transition-colors group-hover:text-[var(--restaurant-primary)] sm:text-2xl">
             {name || dish.name}
           </h3>
-          <SpeakButton text={name || dish.name} originalText={dish.name} className="relative z-20 -mt-0.5" />
+          <SpeakButton text={name || dish.name} originalText={dish.name} className="relative z-20 shrink-0" />
         </div>
-        {description ? (
-          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--restaurant-text-muted,#7e6568)] sm:text-[13px]">
-            {description}
-          </p>
-        ) : null}
+        <p className="line-clamp-2 h-full overflow-hidden text-xs leading-snug text-[var(--restaurant-text-muted,#7e6568)] sm:text-[13px]">
+          {description || "\u00a0"}
+        </p>
 
-        <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+        <div className="flex h-full items-center justify-between gap-2">
           <div className="min-w-0">
             {typeof dish.offerPrice === "number" && Number.isFinite(dish.offerPrice) ? (
               <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
@@ -151,11 +149,9 @@ export default function DishCard({
                 ₹{Number.isFinite(dish.price) ? dish.price : "—"}
               </span>
             )}
-            {customisable ? (
-              <span className="block truncate text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
-                {t("customisable")}
-              </span>
-            ) : null}
+            <span className="block h-4 truncate text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
+              {customisable ? t("customisable") : "\u00a0"}
+            </span>
           </div>
           <span
             aria-hidden="true"
