@@ -105,6 +105,11 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       admin.restaurantId,
       orderId,
       parsed.data.status,
+      {
+        role: "RESTAURANT_ADMIN",
+        id: admin.restaurantAdminAccountId || admin.email,
+        email: admin.email,
+      },
     );
     if (!order)
       return NextResponse.json(

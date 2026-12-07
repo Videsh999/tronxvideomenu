@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  adminMaySendToKitchen,
   authorizationBlocksKitchen,
   authorizationForCustomerQr,
   defaultAuthorizationForSource,
@@ -49,6 +50,14 @@ describe("captain authorization gate", () => {
     assert.equal(resolveAuthorization(order).status, "PENDING_CAPTAIN_APPROVAL");
     assert.equal(isPendingCaptainApproval(order), true);
     assert.equal(isCaptainKitchenEligible(order), false);
+  });
+
+  it("restaurant admin can send a pending QR order to the kitchen", () => {
+    const order = { status: "PENDING" as const, source: "QR" as const };
+    assert.equal(isCaptainKitchenEligible(order), false);
+    assert.equal(adminMaySendToKitchen({ role: "RESTAURANT_ADMIN" }), true);
+    assert.equal(adminMaySendToKitchen({ role: "CAPTAIN" }), false);
+    assert.equal(adminMaySendToKitchen(undefined), false);
   });
 
   it("legacy QR already in kitchen remains eligible", () => {

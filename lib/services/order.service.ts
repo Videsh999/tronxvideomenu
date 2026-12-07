@@ -21,9 +21,11 @@ import { canTransition } from "@/lib/order-transitions";
 import {
   defaultAuthorizationForSource,
   authorizationForCustomerQr,
+  adminMaySendToKitchen,
   isCaptainKitchenEligible,
   resolveAuthorization,
 } from "@/lib/order-authorization";
+import { captainRepository } from "@/lib/repositories/captain.repository";
 import type {
   OrderStatus,
   RestaurantOrder,
@@ -316,15 +318,24 @@ export class OrderService {
       openedBy: { role: "CUSTOMER_QR", id: options?.loyaltyCustomerId ?? `guest:${input.idempotencyKey}` },
       customerReference: options?.loyaltyCustomerId,
     });
-    const requiresCaptainApproval = menu.restaurant.orderSettings?.customerOrderingMode
-      ? menu.restaurant.orderSettings.customerOrderingMode === "CAPTAIN_APPROVAL"
-      : menu.restaurant.orderSettings?.qrRequiresCaptainApproval !== false;
+    const policyRequiresCaptain =
+      menu.restaurant.orderSettings?.customerOrderingMode
+        ? menu.restaurant.orderSettings.customerOrderingMode === "CAPTAIN_APPROVAL"
+        : menu.restaurant.orderSettings?.qrRequiresCaptainApproval !== false;
+    const activeCaptains = policyRequiresCaptain
+      ? await captainRepository.countActive(menu.restaurant.id)
+      : 0;
+    // No captains on the floor: nothing can approve, so the ticket prints straight to the kitchen.
+    const sendStraightToKitchen = policyRequiresCaptain && activeCaptains === 0;
+    const requiresCaptainApproval = policyRequiresCaptain && !sendStraightToKitchen;
     const captainAuthorization = authorizationForCustomerQr(requiresCaptainApproval);
     // Each guest receives a token bound to the order created below. Reusing another
     // guest's order would return a token that cannot authorize status tracking.
     const createdEvent = makeEvent("CREATED", requiresCaptainApproval
       ? "Order placed via QR menu — awaiting captain approval"
-      : "Order placed via QR menu — ready for staff acceptance", undefined, {
+      : sendStraightToKitchen
+        ? "Order placed via QR menu — sent to the kitchen"
+        : "Order placed via QR menu — ready for staff acceptance", undefined, {
       billSnapshot: bill,
       captainAuthorization,
     });
@@ -337,7 +348,7 @@ export class OrderService {
       locationType: table.locationType ?? "TABLE",
       customerTokenHash: createHash("sha256").update(customerToken).digest("hex"),
       idempotencyKey: input.idempotencyKey,
-      status: requiresCaptainApproval ? "PENDING" : "ACCEPTED",
+      status: sendStraightToKitchen || requiresCaptainApproval ? "PENDING" : "ACCEPTED",
       channel: "QR",
       source: "QR",
       captainAuthorization,
@@ -362,6 +373,11 @@ export class OrderService {
       },
       events: [createdEvent],
     });
+    if (sendStraightToKitchen) {
+      await this.acceptToKitchen(menu.restaurant.id, created.id, created, undefined, { bypassCaptainGate: true });
+      const sent = await orderRepository.findByRestaurantAndId(menu.restaurant.id, created.id);
+      return { order: customerOrderView(sent ?? created), customerToken };
+    }
     return { order: customerOrderView(created), customerToken };
   }
 
@@ -1253,13 +1269,16 @@ export class OrderService {
     }
 
     if (current.status === "PENDING" && status === "PREPARING") {
-      return this.acceptToKitchen(restaurantId, id, current, actor);
+      return this.acceptToKitchen(restaurantId, id, current, actor, {
+        bypassCaptainGate: adminMaySendToKitchen(actor),
+      });
     }
 
     if (
       current.status === "PENDING" &&
       (status === "ACCEPTED" || status === "PREPARING") &&
-      !isCaptainKitchenEligible(current)
+      !isCaptainKitchenEligible(current) &&
+      !adminMaySendToKitchen(actor)
     ) {
       throw new OrderServiceError(
         "Captain approval is required before this order can enter the kitchen.",
@@ -1431,15 +1450,39 @@ export class OrderService {
     id: string,
     current: RestaurantOrder,
     actor?: PaymentAuditActor,
+    options?: { bypassCaptainGate?: boolean },
   ) {
-    if (!isCaptainKitchenEligible(current)) {
-      const auth = resolveAuthorization(current);
-      throw new OrderServiceError(
-        auth.status === "PENDING_CAPTAIN_APPROVAL"
-          ? "This QR order is waiting for captain approval before it can enter the kitchen."
-          : `Order cannot enter the kitchen while authorization is ${auth.status}.`,
-        409,
-      );
+    let working = current;
+    if (!isCaptainKitchenEligible(working)) {
+      if (!options?.bypassCaptainGate) {
+        const auth = resolveAuthorization(working);
+        throw new OrderServiceError(
+          auth.status === "PENDING_CAPTAIN_APPROVAL"
+            ? "This QR order is waiting for captain approval before it can enter the kitchen."
+            : `Order cannot enter the kitchen while authorization is ${auth.status}.`,
+          409,
+        );
+      }
+      const prior = resolveAuthorization(working);
+      const cleared = await orderRepository.setCaptainAuthorization(restaurantId, id, {
+        authorization: {
+          status: "NOT_REQUIRED",
+          entrySource: prior.entrySource || "CUSTOMER_QR",
+          authorizedAt: new Date().toISOString(),
+          decisionReason: "Restaurant admin sent this order to the kitchen.",
+        },
+        event: makeEvent(
+          "CAPTAIN_AUTHORIZATION",
+          "Restaurant admin sent the order to the kitchen without captain approval",
+          actor,
+          { decision: "ADMIN_SEND" },
+        ),
+        expectedAuthorizationStatuses: ["PENDING_CAPTAIN_APPROVAL", "CORRECTION_REQUESTED"],
+      });
+      if (!cleared) {
+        throw new OrderServiceError("Order status changed. Refresh and try again.", 409);
+      }
+      working = cleared;
     }
 
     if (current.tableNumber > 0) {
