@@ -51,6 +51,11 @@ export function isPendingCaptainApproval(
   return resolveAuthorization(order).status === "PENDING_CAPTAIN_APPROVAL";
 }
 
+/** Restaurant admin outranks the captain gate and can send a QR order to the kitchen. */
+export function adminMaySendToKitchen(actor?: { role?: string }) {
+  return actor?.role === "RESTAURANT_ADMIN";
+}
+
 export function authorizationBlocksKitchen(status: CaptainAuthorizationStatus) {
   return (
     status === "PENDING_CAPTAIN_APPROVAL" ||

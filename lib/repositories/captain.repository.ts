@@ -7,6 +7,11 @@ import { toDomain } from "@/lib/db/mongo-mappers";
 const toCaptain = (value: unknown) => toDomain<Captain>(value);
 
 export class CaptainRepository {
+  async countActive(restaurantId: string) {
+    await connectToDatabase();
+    return CaptainModel.countDocuments({ restaurantId, isActive: true });
+  }
+
   async findByRestaurantId(restaurantId: string) {
     await connectToDatabase();
     const captains = await CaptainModel.find({ restaurantId }).select("+passwordCiphertext +passwordIv +passwordAuthTag").sort({ name: 1 }).lean();
