@@ -9,6 +9,15 @@ import { Phone, MapPin, Clock, Wifi, Eye, EyeOff } from "lucide-react";
 import type { Restaurant } from "@/types";
 import { api } from "@/lib/api";
 import { restaurantAdminProfileSchema } from "@/lib/validations";
+import {
+  WEEK_DAYS,
+  WEEKDAY_LABELS,
+  mapsSearchUrl,
+  normalizeWeeklyHours,
+  summarizeWeeklyHours,
+  type Weekday,
+  type WeeklyHours,
+} from "@/lib/opening-hours";
 
 const profileFormSchema = restaurantAdminProfileSchema;
 type ProfileFormInput = z.input<typeof profileFormSchema>;
@@ -26,6 +35,56 @@ type RestaurantProfileFormProps = {
   wifiEnabled?: boolean;
   initialWifi?: WifiAdminState | null;
 };
+
+function WeeklyHoursFields({
+  hours,
+  onChange,
+}: {
+  hours: WeeklyHours;
+  onChange: (hours: WeeklyHours) => void;
+}) {
+  const update = (day: Weekday, patch: Partial<WeeklyHours[Weekday]>) => {
+    onChange({ ...hours, [day]: { ...hours[day], ...patch } });
+  };
+
+  return (
+    <div className="overflow-hidden rounded-xl border border-neutral-200">
+      {WEEK_DAYS.map((day) => {
+        const entry = hours[day];
+        return (
+          <div key={day} className="grid grid-cols-1 items-center gap-2 border-b border-neutral-100 px-3 py-2.5 last:border-b-0 sm:grid-cols-[8.5rem_6.5rem_1fr]">
+            <span className="text-sm font-semibold text-neutral-900">{WEEKDAY_LABELS[day]}</span>
+            <label className="inline-flex items-center gap-2 text-xs font-medium text-neutral-600">
+              <input
+                type="checkbox"
+                checked={entry.closed}
+                onChange={(event) => update(day, { closed: event.target.checked })}
+              />
+              Closed
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                type="time"
+                value={entry.open}
+                disabled={entry.closed}
+                onChange={(event) => update(day, { open: event.target.value })}
+                className="h-10 w-full rounded-lg border border-neutral-200 bg-white px-2 text-sm disabled:bg-neutral-100 disabled:text-neutral-400"
+              />
+              <span className="text-xs text-neutral-400">to</span>
+              <input
+                type="time"
+                value={entry.close}
+                disabled={entry.closed}
+                onChange={(event) => update(day, { close: event.target.value })}
+                className="h-10 w-full rounded-lg border border-neutral-200 bg-white px-2 text-sm disabled:bg-neutral-100 disabled:text-neutral-400"
+              />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function RestaurantProfileForm({
   restaurant,
@@ -111,6 +170,8 @@ export default function RestaurantProfileForm({
   const {
     register,
     handleSubmit,
+    watch,
+    setValue,
     formState: { isSubmitting, errors },
   } = useForm<ProfileFormInput, unknown, ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
@@ -125,6 +186,7 @@ export default function RestaurantProfileForm({
       email: restaurant.email ?? "",
       address: restaurant.address ?? "",
       openingHours: restaurant.openingHours ?? "",
+      weeklyHours: normalizeWeeklyHours(restaurant.weeklyHours),
       currency: restaurant.currency ?? "INR",
       isOpen: restaurant.isOpen,
       socialLinks: {
@@ -140,8 +202,11 @@ export default function RestaurantProfileForm({
     setError(null);
     setSaved(false);
     try {
+      const weeklyHours = normalizeWeeklyHours(values.weeklyHours);
       await api.updateRestaurant(restaurantId, {
         ...values,
+        weeklyHours,
+        openingHours: summarizeWeeklyHours(weeklyHours),
         logo: values.logoUrl,
         coverImage: values.coverUrl,
         email: values.email || undefined,
@@ -248,6 +313,7 @@ export default function RestaurantProfileForm({
             <label className="block text-xs font-medium text-neutral-500 mb-1.5">
               Description
             </label>
+            <p className="mb-1.5 text-xs text-neutral-400">This is the text guests see under the restaurant name on the menu.</p>
             <textarea
               rows={3}
               {...register("description")}
@@ -296,17 +362,15 @@ export default function RestaurantProfileForm({
               ) : null}
             </div>
 
-            <div>
-              <label className="block text-xs font-medium text-neutral-500 mb-1.5">
-                Opening Hours
-              </label>
-              <div className="flex items-center rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5">
-                <Clock className="h-4 w-4 text-neutral-400 mr-2.5" />
-                <input
-                  {...register("openingHours")}
-                  className="w-full bg-transparent text-sm text-neutral-900 focus:outline-none"
-                />
-              </div>
+            <div className="sm:col-span-2">
+              <p className="mb-2 flex items-center gap-2 text-xs font-medium text-neutral-500">
+                <Clock className="h-4 w-4" /> Opening hours
+              </p>
+              <p className="mb-3 text-xs text-neutral-400">Set each day the way it appears on Google Maps. Mark a day closed when the venue is shut.</p>
+              <WeeklyHoursFields
+                hours={normalizeWeeklyHours(watch("weeklyHours") as WeeklyHours | undefined)}
+                onChange={(hours) => setValue("weeklyHours", hours, { shouldDirty: true })}
+              />
             </div>
 
             <div>
@@ -326,17 +390,29 @@ export default function RestaurantProfileForm({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-neutral-500 mb-1.5">
-              Physical Address
+            <label className="mb-1.5 flex items-center justify-between gap-3 text-xs font-medium text-neutral-500">
+              Location
+              {watch("address")?.trim() ? (
+                <a
+                  href={mapsSearchUrl(watch("name") || restaurant.name, watch("address") || "")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-semibold text-neutral-900 underline-offset-2 hover:underline"
+                >
+                  <MapPin className="h-3.5 w-3.5" /> Open in Google Maps
+                </a>
+              ) : null}
             </label>
             <div className="flex items-start rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5">
-              <MapPin className="h-4 w-4 text-neutral-400 mr-2.5 mt-0.5" />
+              <MapPin className="mr-2.5 mt-0.5 h-4 w-4 text-neutral-400" />
               <textarea
                 rows={2}
                 {...register("address")}
-                className="w-full bg-transparent text-sm text-neutral-900 leading-relaxed focus:outline-none"
+                placeholder="Street, area, city"
+                className="w-full bg-transparent text-sm leading-relaxed text-neutral-900 focus:outline-none"
               />
             </div>
+            <p className="mt-1 text-xs text-neutral-400">Guests tap this address on the menu and open it in Google Maps.</p>
           </div>
         </div>
 

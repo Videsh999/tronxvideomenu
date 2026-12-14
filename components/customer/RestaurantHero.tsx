@@ -6,6 +6,15 @@ import type { MenuOffer, Restaurant } from "@/types";
 import SmartImage from "@/components/shared/SmartImage";
 import { useI18n } from "./I18nProvider";
 import { isMenuOfferLive } from "@/lib/offers/menu-offer";
+import {
+  WEEK_DAYS,
+  WEEKDAY_LABELS,
+  formatDayHours,
+  hasWeeklyHours,
+  mapsSearchUrl,
+  normalizeWeeklyHours,
+  weekdayForDate,
+} from "@/lib/opening-hours";
 
 type RestaurantHeroProps = {
   restaurant: Restaurant;
@@ -18,8 +27,8 @@ type RestaurantHeroProps = {
 export const heroPill = "inline-flex h-9 items-center gap-1.5 rounded-full border border-white/25 bg-black/30 px-3.5 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-black/45";
 
 export function directionsUrl(restaurant: Restaurant) {
-  return restaurant.address
-    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${restaurant.name} ${restaurant.address}`)}`
+  return restaurant.address?.trim()
+    ? mapsSearchUrl(restaurant.name, restaurant.address)
     : null;
 }
 
@@ -29,6 +38,10 @@ export default function RestaurantHero({ restaurant, tableNumber, locationType =
   const [playCoverVideo, setPlayCoverVideo] = useState(false);
   const hoursRef = useRef<HTMLDivElement>(null);
   const directions = directionsUrl(restaurant);
+  const about = restaurant.description?.trim();
+  const tagline = restaurant.tagline?.trim();
+  const weekly = hasWeeklyHours(restaurant.weeklyHours) ? normalizeWeeklyHours(restaurant.weeklyHours) : null;
+  const today = weekdayForDate();
   const liveOffer = activeOffer && isMenuOfferLive(activeOffer) ? activeOffer : null;
   const offerHeadline =
     liveOffer?.presentation.bannerHeadline?.trim() ||
@@ -94,8 +107,11 @@ export default function RestaurantHero({ restaurant, tableNumber, locationType =
             </div>
             <div className="min-w-0">
               <h1 translate="no" className="font-condensed text-5xl uppercase sm:text-6xl lg:text-7xl">{restaurant.name}</h1>
-              <p className="mt-2 max-w-2xl text-sm text-white/80 sm:text-base">
-                {tc(restaurant.tagline?.trim() || restaurant.description?.trim()) || t("digitalMenu")}
+              {tagline && tagline !== about ? (
+                <p className="mt-2 max-w-2xl text-sm font-medium text-white/70">{tc(tagline)}</p>
+              ) : null}
+              <p className="mt-2 max-w-2xl text-sm text-white/85 sm:text-base">
+                {tc(about || tagline) || t("digitalMenu")}
               </p>
               {offerHeadline ? (
                 <div className="mt-4 max-w-xl animate-fade-up rounded-2xl border border-white/25 bg-black/35 px-4 py-3 backdrop-blur-md">
@@ -119,18 +135,29 @@ export default function RestaurantHero({ restaurant, tableNumber, locationType =
               <button
                 type="button"
                 onClick={() => setHoursOpen((open) => !open)}
-                disabled={!restaurant.openingHours}
+                disabled={!weekly && !restaurant.openingHours}
                 aria-expanded={hoursOpen}
                 className={`${heroPill} disabled:cursor-default disabled:hover:bg-black/30`}
               >
                 <span className={`h-2 w-2 rounded-full ${restaurant.isOpen ? "bg-emerald-400" : "bg-rose-400"}`} />
                 {restaurant.isOpen ? t("openNow") : t("closed")}
-                {restaurant.openingHours ? <ChevronDown className={`h-3.5 w-3.5 transition-transform ${hoursOpen ? "rotate-180" : ""}`} /> : null}
+                {weekly || restaurant.openingHours ? <ChevronDown className={`h-3.5 w-3.5 transition-transform ${hoursOpen ? "rotate-180" : ""}`} /> : null}
               </button>
-              {hoursOpen && restaurant.openingHours ? (
-                <div role="dialog" aria-label={t("openingHours")} className="absolute left-0 top-[calc(100%+0.5rem)] z-30 w-64 animate-scale-in rounded-2xl bg-white p-4 text-neutral-900 shadow-2xl">
+              {hoursOpen && (weekly || restaurant.openingHours) ? (
+                <div role="dialog" aria-label={t("openingHours")} className="absolute left-0 top-[calc(100%+0.5rem)] z-30 w-72 animate-scale-in rounded-2xl bg-white p-4 text-neutral-900 shadow-2xl">
                   <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-neutral-400">{t("openingHours")}</p>
-                  <p className="mt-2 flex items-center gap-2 text-sm font-semibold"><Clock className="h-4 w-4 text-neutral-500" />{restaurant.openingHours}</p>
+                  {weekly ? (
+                    <ul className="mt-2 space-y-1.5">
+                      {WEEK_DAYS.map((day) => (
+                        <li key={day} className={`flex items-center justify-between gap-3 text-sm ${day === today ? "font-bold" : "text-neutral-700"}`}>
+                          <span>{WEEKDAY_LABELS[day]}{day === today ? " · Today" : ""}</span>
+                          <span className="tabular-nums">{formatDayHours(weekly[day])}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-2 flex items-center gap-2 text-sm font-semibold"><Clock className="h-4 w-4 text-neutral-500" />{restaurant.openingHours}</p>
+                  )}
                   <p className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${restaurant.isOpen ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}>
                     <span className={`h-1.5 w-1.5 rounded-full ${restaurant.isOpen ? "bg-emerald-500" : "bg-rose-500"}`} />
                     {restaurant.isOpen ? t("openNow") : t("closed")}
@@ -140,7 +167,7 @@ export default function RestaurantHero({ restaurant, tableNumber, locationType =
             </div>
             {tableNumber ? <span className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-xs font-bold text-neutral-900"><Armchair className="h-3.5 w-3.5" />{locationType === "ROOM" ? `Room ${tableNumber}` : t("table", { number: tableNumber })}</span> : null}
             {restaurant.phone ? <a href={`tel:${restaurant.phone.replace(/\s+/g, "")}`} className={heroPill}><Phone className="h-3.5 w-3.5" />{t("call")}</a> : null}
-            {directions ? <a href={directions} target="_blank" rel="noopener noreferrer" className={heroPill}><MapPin className="h-3.5 w-3.5" />{t("directions")}</a> : null}
+            {directions ? <a href={directions} target="_blank" rel="noopener noreferrer" className={`${heroPill} max-w-full`}><MapPin className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{restaurant.address}</span></a> : null}
             {extraActions}
           </div>
         </div>
