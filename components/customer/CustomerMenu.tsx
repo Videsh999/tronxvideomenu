@@ -8,7 +8,8 @@ import CategoryNav from "@/components/customer/CategoryNav";
 import MenuSection from "@/components/customer/MenuSection";
 import RestaurantHero from "@/components/customer/RestaurantHero";
 import { api } from "@/lib/api";
-import { AlertTriangle, CalendarDays, Check, ChevronDown, Dices, Minus, Plus, QrCode, Receipt, Search, ShoppingBag, SlidersHorizontal, Trash2, Utensils, Wifi, X } from "lucide-react";
+import { AlertTriangle, CalendarDays, Check, ChevronDown, Dices, MapPin, Minus, Plus, QrCode, Receipt, Search, ShoppingBag, SlidersHorizontal, Trash2, Utensils, Wifi, X } from "lucide-react";
+import { WEEK_DAYS, WEEKDAY_LABELS, formatDayHours, hasWeeklyHours, normalizeWeeklyHours, weekdayForDate } from "@/lib/opening-hours";
 import SmartImage from "@/components/shared/SmartImage";
 import InstallApp from "@/components/pwa/InstallApp";
 import dynamic from "next/dynamic";
@@ -738,21 +739,36 @@ export default function CustomerMenu({
         <div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
           <div className="lg:col-span-2">
             <p translate="no" className="font-condensed text-4xl uppercase">{menu.restaurant.name}</p>
-            <p className="mt-2 max-w-md text-sm text-neutral-500">{tc(menu.restaurant.tagline?.trim() || menu.restaurant.description?.trim()) || t("digitalMenu")}</p>
+            <p className="mt-2 max-w-md text-sm text-neutral-500">{tc(menu.restaurant.description?.trim() || menu.restaurant.tagline?.trim()) || t("digitalMenu")}</p>
           </div>
-          {menu.restaurant.openingHours ? (
+          {menu.restaurant.weeklyHours || menu.restaurant.openingHours ? (
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-neutral-400">{t("openingHours")}</p>
-              <p className="mt-2 text-sm font-semibold">{menu.restaurant.openingHours}</p>
+              {hasWeeklyHours(menu.restaurant.weeklyHours) ? (
+                <ul className="mt-2 space-y-1">
+                  {WEEK_DAYS.map((day) => (
+                    <li key={day} className="flex justify-between gap-3 text-sm">
+                      <span className={day === weekdayForDate() ? "font-bold" : "text-neutral-600"}>{WEEKDAY_LABELS[day]}</span>
+                      <span className="font-semibold tabular-nums">{formatDayHours(normalizeWeeklyHours(menu.restaurant.weeklyHours)[day])}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-2 text-sm font-semibold">{menu.restaurant.openingHours}</p>
+              )}
               <p className={`mt-2 inline-flex items-center gap-1.5 text-xs font-semibold ${menu.restaurant.isOpen ? "text-emerald-700" : "text-rose-700"}`}><span className={`h-1.5 w-1.5 rounded-full ${menu.restaurant.isOpen ? "bg-emerald-500" : "bg-rose-500"}`} />{menu.restaurant.isOpen ? t("openNow") : t("closed")}</p>
             </div>
           ) : null}
           {(menu.restaurant.address || menu.restaurant.phone) ? (
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-neutral-400">{t("visitUs")}</p>
-              {menu.restaurant.address ? <p className="mt-2 text-sm text-neutral-700">{menu.restaurant.address}</p> : null}
+              {directionsUrl(menu.restaurant) ? (
+                <a href={directionsUrl(menu.restaurant) ?? undefined} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-start gap-2 text-sm text-neutral-700 hover:underline">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{menu.restaurant.address}</span>
+                </a>
+              ) : null}
               <div className="mt-3 flex flex-wrap gap-2">
-                {directionsUrl(menu.restaurant) ? <a href={directionsUrl(menu.restaurant) ?? undefined} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center rounded-full border border-neutral-300 px-3.5 text-xs font-semibold hover:bg-white">{t("directions")}</a> : null}
                 {menu.restaurant.phone ? <a href={`tel:${menu.restaurant.phone.replace(/\s+/g, "")}`} className="inline-flex h-9 items-center rounded-full border border-neutral-300 px-3.5 text-xs font-semibold hover:bg-white">{t("call")} · {menu.restaurant.phone}</a> : null}
               </div>
             </div>

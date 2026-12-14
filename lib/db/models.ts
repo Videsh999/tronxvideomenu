@@ -47,6 +47,15 @@ const restaurantSchema = new Schema<Restaurant>(
     email: String,
     address: String,
     openingHours: String,
+    weeklyHours: {
+      monday: { closed: Boolean, open: String, close: String },
+      tuesday: { closed: Boolean, open: String, close: String },
+      wednesday: { closed: Boolean, open: String, close: String },
+      thursday: { closed: Boolean, open: String, close: String },
+      friday: { closed: Boolean, open: String, close: String },
+      saturday: { closed: Boolean, open: String, close: String },
+      sunday: { closed: Boolean, open: String, close: String },
+    },
     currency: String,
     socialLinks: {
       instagram: String,

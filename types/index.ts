@@ -260,7 +260,10 @@ export type Restaurant = {
   phone?: string;
   email?: string;
   address?: string;
+  /** Legacy single line. Weekly hours are shown when present. */
   openingHours?: string;
+  /** Google Maps style hours: one open and close time for each day. */
+  weeklyHours?: Partial<Record<"monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday", { closed?: boolean; open?: string; close?: string }>>;
   currency?: string;
   socialLinks?: RestaurantSocialLinks;
   isOpen: boolean;

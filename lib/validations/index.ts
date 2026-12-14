@@ -12,6 +12,12 @@ const socialLinksSchema = z
   })
   .optional();
 
+const dayHoursSchema = z.object({
+  closed: z.boolean().default(false),
+  open: z.string().trim().regex(/^$|^([01]\d|2[0-3]):[0-5]\d$/, "Use a time like 09:00").optional(),
+  close: z.string().trim().regex(/^$|^([01]\d|2[0-3]):[0-5]\d$/, "Use a time like 23:00").optional(),
+});
+
 export const restaurantSchema = z.object({
   name: z
     .string()
@@ -44,6 +50,17 @@ export const restaurantSchema = z.object({
   email: z.string().trim().email("Invalid email").optional().or(z.literal("")),
   address: z.string().trim().optional(),
   openingHours: z.string().trim().optional(),
+  weeklyHours: z
+    .object({
+      monday: dayHoursSchema.optional(),
+      tuesday: dayHoursSchema.optional(),
+      wednesday: dayHoursSchema.optional(),
+      thursday: dayHoursSchema.optional(),
+      friday: dayHoursSchema.optional(),
+      saturday: dayHoursSchema.optional(),
+      sunday: dayHoursSchema.optional(),
+    })
+    .optional(),
   currency: z.string().trim().max(10).optional(),
   socialLinks: socialLinksSchema,
   isOpen: z.boolean().default(true),
